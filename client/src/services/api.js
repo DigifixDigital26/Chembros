@@ -23,8 +23,41 @@ const readCookie = (name) => {
   return '';
 };
 
+const PRODUCTION_API_URL = 'https://chembros-1.onrender.com/api';
+
+const normalizeApiBaseUrl = (rawUrl, isProd = false) => {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return isProd ? PRODUCTION_API_URL : '/api';
+  }
+  if (trimmed === '/api' || trimmed.endsWith('/api')) {
+    return trimmed;
+  }
+  return `${trimmed}/api`;
+};
+
+const viteEnv = import.meta?.env || {};
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  viteEnv.VITE_API_URL || viteEnv.VITE_API_BASE_URL,
+  Boolean(viteEnv.PROD)
+);
+
+export const API_ORIGIN = (() => {
+  const explicitOrigin = String(viteEnv.VITE_API_ORIGIN || '').trim().replace(/\/+$/, '');
+  if (explicitOrigin) return explicitOrigin;
+  if (/^https?:\/\//i.test(API_BASE_URL)) {
+    try {
+      return new URL(API_BASE_URL).origin;
+    } catch {
+      return '';
+    }
+  }
+  return '';
+})();
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: API_BASE_URL,
   timeout: 30000,
   withCredentials: true
 });

@@ -25,12 +25,23 @@ export const JWT_OTP_AUDIENCE = 'chembros-pharma-admin-otp';
 
 const getCookieBaseOptions = (req) => {
   const { isProd } = getEnvConfig();
-  const secure =
-    process.env.COOKIE_SECURE === 'true' ||
-    (isProd && Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https'));
+  const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
+  const secure = process.env.COOKIE_SECURE === 'true' || (isProd && isHttps) || isHttps;
+  const isCrossSite = Boolean(
+    req.headers.origin &&
+      req.headers.host &&
+      (() => {
+        try {
+          return new URL(req.headers.origin).host !== req.headers.host;
+        } catch {
+          return false;
+        }
+      })()
+  );
+  const sameSite = (isProd || isCrossSite) && secure ? 'none' : 'strict';
   return {
     path: '/',
-    sameSite: 'strict',
+    sameSite,
     secure
   };
 };

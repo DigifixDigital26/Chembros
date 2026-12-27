@@ -23,9 +23,10 @@ export const validateEnv = ({ forceReload = false } = {}) => {
     return cachedConfig;
   }
 
+  const isRender = process.env.RENDER === 'true';
   const nodeEnv = ['development', 'production', 'test'].includes(process.env.NODE_ENV)
     ? process.env.NODE_ENV
-    : 'development';
+    : (isRender ? 'production' : 'development');
   const isProd = nodeEnv === 'production';
   const isTest = nodeEnv === 'test';
 
@@ -44,7 +45,11 @@ export const validateEnv = ({ forceReload = false } = {}) => {
 
   const jwtExpiresIn = String(process.env.JWT_EXPIRES_IN || '1d').trim();
 
-  const rawClientUrls = String(process.env.CLIENT_URL || (isProd ? '' : 'http://localhost:5173')).trim();
+  const rawClientUrls = String(
+    process.env.CLIENT_URL ||
+      process.env.FRONTEND_URL ||
+      (isProd ? 'https://chembros-2.onrender.com' : 'http://localhost:5173')
+  ).trim();
   const allowedOrigins = rawClientUrls
     .split(',')
     .map((u) => u.trim())

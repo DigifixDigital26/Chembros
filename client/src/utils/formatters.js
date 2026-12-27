@@ -1,3 +1,5 @@
+import { API_ORIGIN } from '../services/api.js';
+
 export const normalizeBrandString = (text) => {
   if (typeof text !== 'string') return text;
   return text
@@ -62,9 +64,8 @@ export const resolveAssetUrl = (url = '') => {
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
-  const apiOrigin = import.meta.env.VITE_API_ORIGIN || '';
-  if ((url.startsWith('/uploads/') || url.startsWith('/api/')) && apiOrigin) {
-    return `${apiOrigin.replace(/\/$/, '')}${url}`;
+  if ((url.startsWith('/uploads/') || url.startsWith('/api/')) && API_ORIGIN) {
+    return `${API_ORIGIN}${url}`;
   }
   return url;
 };

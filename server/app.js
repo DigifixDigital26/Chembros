@@ -31,6 +31,8 @@ export const createApp = () => {
   const env = getEnvConfig();
   const app = express();
 
+  app.set('trust proxy', 1);
+
   fs.mkdirSync(uploadsDir, { recursive: true });
   fs.mkdirSync(privateUploadsDir, { recursive: true });
 
