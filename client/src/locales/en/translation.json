@@ -1,0 +1,360 @@
+{
+  "brand": {
+    "name": "Chembros Pharma",
+    "subtitle": "Pharmaceutical Research & Custom Chemical Synthesis",
+    "tagline": "Precision Chemistry. Reliable Partnerships. Innovative Solutions."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "services": "Services",
+    "divisions": "Divisions",
+    "allDivisions": "All Chemistry Divisions",
+    "products": "Products",
+    "allProducts": "All Products",
+    "rd": "Research & Development",
+    "quality": "Quality",
+    "qualityCapabilities": "Quality & Capabilities",
+    "privacy": "Privacy & NDA",
+    "contact": "Contact Us",
+    "requestQuote": "Request a Quote",
+    "searchPlaceholder": "Search by compound name, SKU, CAS, or PubChem CID...",
+    "searchButton": "Search",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  },
+  "hero": {
+    "headline": "Research Chemicals & Custom Synthesis for Pharma R&D",
+    "tagline": "Precision Chemistry. Reliable Partnerships.",
+    "description": "We supply custom synthesis, API intermediates, pharmaceutical impurities, fluorescent dyes, and specialty chemicals for laboratory research.",
+    "servicesList": [
+      "Custom Synthesis",
+      "API Intermediates",
+      "Pharmaceutical Impurities",
+      "Fluorescent Dyes",
+      "Specialty Chemicals"
+    ],
+    "exploreServices": "Explore Services",
+    "discussProject": "Discuss Your Project"
+  },
+  "home": {
+    "title": "Home",
+    "featuredTitle": "Featured Reference Standards & Intermediates",
+    "featuredSubtitle": "Verified research compounds with analytical data and technical documents.",
+    "viewAllProducts": "View All Products",
+    "aboutTitle": "About Us",
+    "aboutDisclaimer": "We supply R&D quantities of intermediates on a project basis and do not manufacture commercial APIs. Impurity materials are for research and analytical testing only.",
+    "divisionsTitle": "Five Chemistry Divisions",
+    "divisionsSubtitle": "Synthesis, analytical, and specialty chemistry services for pharmaceutical R&D.",
+    "exploreAllDivisions": "Explore All Divisions",
+    "servicesTitle": "Our Services",
+    "servicesSubtitle": "Chemical synthesis and analytical support for drug discovery and development.",
+    "whyChooseTitle": "Why Choose Us",
+    "rdTitle": "Research & Development",
+    "qualityTitle": "Quality Assurance",
+    "processTitle": "How We Work",
+    "processSubtitle": "Six clear steps from your initial request to verified compound delivery.",
+    "processSteps": [
+      {
+        "stepNumber": "01",
+        "title": "Inquiry & Technical Review",
+        "description": "We review your target structure, CAS number, quantity, purity, and synthesis feasibility."
+      },
+      {
+        "stepNumber": "02",
+        "title": "Route Planning & Quote",
+        "description": "We check synthetic routes and send a clear project scope, timeline, and price quote."
+      },
+      {
+        "stepNumber": "03",
+        "title": "NDA & Project Start",
+        "description": "We sign an NDA if needed to protect your structures, routes, and technical files."
+      },
+      {
+        "stepNumber": "04",
+        "title": "Synthesis & Purification",
+        "description": "We run multi-step synthesis and purify the compound by chromatography or crystallization."
+      },
+      {
+        "stepNumber": "05",
+        "title": "Analytical Testing",
+        "description": "We confirm identity and purity using HPLC, LC-MS / HRMS, and multinuclear NMR."
+      },
+      {
+        "stepNumber": "06",
+        "title": "Documents & Delivery",
+        "description": "We ship your compound with a Certificate of Analysis (CoA), spectral data, and SDS."
+      }
+    ],
+    "industriesTitle": "Industries We Serve",
+    "industriesSubtitle": "We support qualified R&D teams across the pharmaceutical and chemical sectors.",
+    "industries": [
+      {
+        "title": "Pharmaceutical R&D",
+        "description": "We supply intermediates and custom molecules for drug discovery and process research."
+      },
+      {
+        "title": "Biotech & Life Sciences",
+        "description": "We provide specialty fluorophores, probes, and building blocks for assays and imaging."
+      },
+      {
+        "title": "Analytical & QC Labs",
+        "description": "We supply characterized impurities and degradation products for method validation."
+      },
+      {
+        "title": "CROs & Universities",
+        "description": "We synthesize non-commercial scaffolds, heterocycles, and custom organic compounds."
+      }
+    ],
+    "expertiseTeamTitle": "Our Expertise & Team",
+    "qualityCapabilitiesCta": "Quality & Technical Capabilities",
+    "learnMore": "Learn More",
+    "readMore": "Read More",
+    "heroSearchPlaceholder": "Search by CAS number, product name, SKU, or formula...",
+    "heroSearchButton": "Search Catalog"
+  },
+  "products": {
+    "title": "Product Catalogue",
+    "subtitle": "Browse drug-related research compounds, NIR & cyanine dyes, fluorescein & rhodamine dyes, and dye–drug conjugates.",
+    "searchPlaceholder": "Search by product name, SKU, CAS, PubChem CID, formula, or category...",
+    "allCategories": "All Categories",
+    "allAvailability": "All Availability",
+    "alphaFilter": "Filter A–Z",
+    "allLetters": "All",
+    "allProductsTitle": "All Products",
+    "newestTitle": "Newest Products",
+    "newestSubtitle": "Recently added research compounds and reference standards.",
+    "featuredTitle": "Featured Products",
+    "featuredSubtitle": "Selected high-demand compounds and specialty intermediates.",
+    "viewAll": "View All",
+    "viewProductDetails": "View Product Details",
+    "featuredBadge": "Featured",
+    "noNewest": "No recently added products available yet.",
+    "noFeatured": "No featured products are currently selected.",
+    "noLetterResults": "No products start with \"{{letter}}\".",
+    "filterFeaturedOnly": "Featured Only",
+    "sortLabel": "Sort by",
+    "sortNewest": "Featured & Newest",
+    "sortNameAsc": "Name (A–Z)",
+    "sortNameDesc": "Name (Z–A)",
+    "sortAvailability": "Stock Availability",
+    "showingCount": "Showing {{count}} of {{total}} compounds",
+    "noResultsTitle": "No matching compounds found",
+    "noResultsDesc": "Adjust your search query or filters, or submit a custom synthesis inquiry for unlisted compounds.",
+    "errorTitle": "Catalog Temporarily Unavailable",
+    "loadError": "Unable to load products right now. Please try again shortly.",
+    "requestCustom": "Request Custom Synthesis",
+    "viewDetails": "View Details",
+    "requestQuote": "Request Quote",
+    "sku": "SKU",
+    "cas": "CAS Number",
+    "pubchemCid": "PubChem CID",
+    "smiles": "SMILES",
+    "formula": "Mol. Formula",
+    "mw": "Mol. Weight",
+    "whatWeOffer": "What We Offer",
+    "category": "Category",
+    "packSizes": "Standard Pack Sizes",
+    "availability": "Availability",
+    "priceRef": "Reference Price",
+    "stock": {
+      "in_stock": "In Stock",
+      "low_stock": "Low Stock",
+      "out_of_stock": "Made to Order / Out of Stock"
+    },
+    "details": {
+      "breadcrumbHome": "Home",
+      "breadcrumbProducts": "Products",
+      "chemicalInfo": "Chemical Information",
+      "technicalSpecs": "Technical Specifications",
+      "overview": "Product Description",
+      "documents": "Technical Documentation",
+      "downloadTds": "Download Technical Data Sheet (TDS)",
+      "downloadSds": "Download Safety Data Sheet (SDS)",
+      "noDocuments": "Batch-specific Technical & Safety Data Sheets are supplied upon request or shipment.",
+      "contactSales": "Contact Sales",
+      "directInquiryTitle": "Product Inquiry & Quotation Request",
+      "directInquiryDesc": "Submit your required quantity and project timeline for this compound. Our scientific team responds within one business day.",
+      "relatedTitle": "Related Compounds",
+      "researchUseNotice": "Notice: Supplied strictly for laboratory research, analytical testing, and R&D use by qualified organizations.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "downloadProductPdf": "Download Product PDF",
+      "downloadCoa": "Download CoA",
+      "downloadHplc": "Download HPLC Report",
+      "downloadNmr": "Download NMR Report"
+    },
+    "purity": "Purity",
+    "storageCondition": "Storage Conditions",
+    "leadTime": "Lead Time"
+  },
+  "forms": {
+    "fullName": "Full Name",
+    "companyName": "Company Name",
+    "businessEmail": "Business Email",
+    "country": "Country",
+    "phone": "Phone Number",
+    "subject": "Subject",
+    "message": "Message",
+    "serviceDivision": "Service / Product Division",
+    "selectServiceDivision": "Select a Service Division...",
+    "catalogStandardsOption": "Product Catalogue / Reference Standards",
+    "productName": "Product Name / Reference",
+    "selectProduct": "Select a catalog product (or leave custom below)",
+    "customProduct": "Or specify custom molecule / CAS / structure notes",
+    "requiredQuantity": "Required Quantity",
+    "quantityPlaceholder": "e.g., 25 mg, 1 g, 50 g",
+    "projectRequirements": "Project Requirements",
+    "additionalMessage": "Additional Message",
+    "attachment": "File Attachment (Optional — ChemDraw .cdx/.cdxml, MOL, SDF, PDF, DOCX, PNG/JPG up to 10MB)",
+    "chooseFile": "Choose File",
+    "removeFile": "Remove",
+    "ndaLabel": "Request Non-Disclosure Agreement (NDA):",
+    "ndaDesc": "Please send a mutual NDA before sharing confidential route or structure details.",
+    "privacyConsentPrefix": "I have read and understood the",
+    "privacyConsentSuffix": ". I agree to Chembros Pharma using my details to respond to my inquiry.",
+    "submitInquiry": "Submit Inquiry",
+    "submitQuote": "Submit Quote Request",
+    "submitting": "Submitting...",
+    "successTitle": "Submission Received",
+    "successMessage": "Thank you. Reference {{ref}} has been recorded and forwarded to our scientific team.",
+    "errorFallback": "Unable to submit your request. Please verify your entries and try again.",
+    "validation": {
+      "fullNameRequired": "Please enter your full name.",
+      "companyRequired": "Please enter your company or organization name.",
+      "countryRequired": "Please enter your country.",
+      "serviceRequired": "Please select a service category.",
+      "productRequired": "Please enter a product name, target molecule, or chemical structure description.",
+      "quantityRequired": "Please specify your required quantity.",
+      "emailRequired": "Please enter your business email address.",
+      "emailInvalid": "Please enter a valid business email address.",
+      "subjectRequired": "Please enter a subject for your inquiry.",
+      "messageRequired": "Please enter your message or requirements.",
+      "requirementsRequired": "Please describe your project requirements or target quantity.",
+      "privacyRequired": "Please accept the Privacy Policy before submitting your inquiry.",
+      "fileTypeInvalid": "Unsupported file type. Allowed formats: PDF, DOC, DOCX, JPG, PNG, WEBP, ChemDraw (.cdx, .cdxml), MOL (.mol), or SDF (.sdf).",
+      "fileSizeExceeded": "File size exceeds the 10 MB limit. Please upload a smaller file."
+    },
+    "supportingFilesLabel": "Supporting Files (Optional — ChemDraw .cdx/.cdxml, MOL, SDF, PDF, DOC, DOCX, PNG, JPG, WEBP up to 10 MB)"
+  },
+  "pages": {
+    "about": {
+      "bannerTitle": "About Us",
+      "bannerSubtitle": "Custom chemical synthesis, analytical testing, and reliable research support.",
+      "expertiseHeading": "Scientific Expertise",
+      "capabilitiesHeading": "Research Capabilities",
+      "infrastructureHeading": "Lab Equipment",
+      "commitmentHeading": "Quality Commitment",
+      "disclaimerPrimary": "Chembros Pharma supplies R&D quantities of intermediates on a project basis and does not manufacture commercial APIs.",
+      "disclaimerSecondary": "Impurity materials are for research and analytical use only. They are not certified reference materials unless stated."
+    },
+    "services": {
+      "bannerTitle": "Five Chemistry Divisions",
+      "seoTitle": "Chemistry Divisions",
+      "seoDesc": "Explore Chembros Pharma's five chemistry divisions: API Intermediates, Custom Synthesis, Impurity Synthesis, Fluorescent Dyes, and Specialty Chemicals.",
+      "bannerSubtitle": "Custom synthesis and analytical reference solutions built for your research timeline.",
+      "divisionBadge": "Chemistry Division",
+      "otherDivisions": "Other Divisions",
+      "deliverablesTitle": "What We Deliver",
+      "discussService": "Discuss This Service"
+    },
+    "rd": {
+      "bannerTitle": "Research & Development",
+      "bannerSubtitle": "Driven by Science. Focused on Results.",
+      "equipmentTitle": "Key Lab Equipment & Capabilities"
+    },
+    "quality": {
+      "bannerTitle": "Quality & Capabilities",
+      "bannerSubtitle": "Clear analytical testing, complete documents, and reliable batches.",
+      "frameworkTitle": "Testing, Execution & Documentation",
+      "areas": [
+        {
+          "title": "Synthetic Expertise",
+          "description": "Multi-step organic synthesis, heterocycles, chiral separation, fluorophore synthesis, and route optimization."
+        },
+        {
+          "title": "Analytical Testing",
+          "description": "In-process reaction checks and final batch testing using HPLC (UV / PDA / ELSD), LC-MS / HRMS, and multinuclear NMR (1H, 13C, 19F, 31P, 2D)."
+        },
+        {
+          "title": "Quality Checks",
+          "description": "Clear internal protocols for structure confirmation, purity screening, and full batch traceability."
+        },
+        {
+          "title": "Storage & Packaging",
+          "description": "Unique lot numbers, controlled storage (2–8°C or -20°C when needed), and sealed amber vials."
+        },
+        {
+          "title": "Project Execution",
+          "description": "Milestone-based synthesis with interim spectral updates, flash or preparative HPLC purification, and final release checks."
+        },
+        {
+          "title": "Data Packages",
+          "description": "Each batch includes a Certificate of Analysis (CoA), spectral summary (HPLC, MS, NMR), and Safety Data Sheet (SDS)."
+        }
+      ],
+      "disclaimer": "Chembros Pharma supplies R&D quantities of intermediates on a project basis and does not manufacture commercial APIs. Impurity materials are for research and analytical use only and are not certified reference materials unless stated."
+    },
+    "contact": {
+      "bannerTitle": "Contact Us",
+      "bannerSubtitle": "Talk directly with our scientific and sales team.",
+      "infoTitle": "Contact Details",
+      "formTitle": "Send Us a Message",
+      "emailLabel": "General Inquiries",
+      "salesEmailLabel": "Sales & Quotes",
+      "phoneLabel": "Phone",
+      "addressLabel": "Lab Address"
+    },
+    "quote": {
+      "bannerTitle": "Request a Quote",
+      "bannerSubtitle": "Share your target compound, custom synthesis details, or reference standard needs.",
+      "formTitle": "Quote & Custom Synthesis Form",
+      "guidanceTitle": "What Helps Us Quote Faster",
+      "confidentialityTitle": "Confidentiality Notice",
+      "confidentialityDesc": "All inquiries, chemical structures, and uploaded files are kept confidential in private, admin-only storage.",
+      "guidanceItems": [
+        "Compound name, SKU, CAS number, or PubChem CID",
+        "Required quantity (mg, g, or lab scale)",
+        "Target purity and analytical data needs",
+        "Preferred delivery date or salt/isotope form"
+      ]
+    },
+    "privacy": {
+      "badge": "Privacy & Confidentiality",
+      "bannerTitle": "Privacy & Confidentiality",
+      "bannerSubtitle": "How Chembros Pharma collects, stores, and protects your inquiry data.",
+      "ndaBannerTitle": "NDA & Private File Storage",
+      "ndaBannerDesc": "Mutual Non-Disclosure Agreements (NDAs) are available on request. Uploaded structures and files are stored in private, admin-only storage.",
+      "ndaBannerCta": "Request Quote / NDA",
+      "policyHeading": "Privacy & Confidentiality Policy"
+    },
+    "terms": {
+      "bannerTitle": "Terms and Conditions",
+      "bannerSubtitle": "Website usage terms, product reference information, and research use conditions."
+    }
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "importantPages": "Important Pages",
+    "servicesTitle": "Services",
+    "productsTitle": "Products",
+    "contactTitle": "Contact Information",
+    "socialTitle": "Connect With Us",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "linkedin": "LinkedIn"
+  },
+  "common": {
+    "loading": "Loading...",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "clearFilters": "Clear Filters",
+    "retry": "Retry"
+  }
+}

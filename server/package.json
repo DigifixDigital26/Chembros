@@ -1,0 +1,33 @@
+{
+  "name": "chembros-pharma-server",
+  "version": "1.0.0",
+  "description": "Simplified backend API server for Chembros Pharma product and enquiry management",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node scripts/seed.js",
+    "migrate:categories": "node scripts/migrateCategories.js",
+    "reset-admin": "node scripts/resetAdminPassword.js",
+    "test": "node --test tests/unit.test.js tests/controllers.test.js tests/authSecurity.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "resend": "^6.51.2",
+    "svg-to-pdfkit": "^0.1.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

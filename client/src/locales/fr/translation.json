@@ -1,0 +1,360 @@
+{
+  "brand": {
+    "name": "Chembros Pharma",
+    "subtitle": "Recherche Pharmaceutique et Synthèse Chimique sur Mesure",
+    "tagline": "Chimie de Précision. Partenariats Fiables. Solutions Innovantes."
+  },
+  "nav": {
+    "home": "Accueil",
+    "about": "À Propos",
+    "services": "Services",
+    "divisions": "Divisions",
+    "allDivisions": "Toutes les Divisions Chimiques",
+    "products": "Produits",
+    "allProducts": "Tous les Produits",
+    "rd": "Recherche & Développement",
+    "quality": "Qualité",
+    "qualityCapabilities": "Qualité & Capacités",
+    "privacy": "Confidentialité & NDA",
+    "contact": "Contact",
+    "requestQuote": "Demander un Devis",
+    "searchPlaceholder": "Rechercher par nom, SKU, numéro CAS ou PubChem CID...",
+    "searchButton": "Rechercher",
+    "language": "Langue",
+    "menu": "Menu"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  },
+  "hero": {
+    "headline": "Produits Chimiques de Recherche & Synthèse sur Mesure",
+    "tagline": "Chimie de Précision. Partenariats Fiables.",
+    "description": "Nous fournissons des synthèses sur mesure, intermédiaires API, impuretés pharmaceutiques, colorants fluorescents et produits chimiques spécialisés pour la recherche.",
+    "servicesList": [
+      "Synthèse sur Mesure",
+      "Intermédiaires API",
+      "Impuretés Pharmaceutiques",
+      "Colorants Fluorescents",
+      "Chimie Spécialisée"
+    ],
+    "exploreServices": "Voir Nos Services",
+    "discussProject": "Discuter d'un Projet"
+  },
+  "home": {
+    "title": "Accueil",
+    "featuredTitle": "Étalons de Référence et Intermédiaires Vedettes",
+    "featuredSubtitle": "Composés de recherche vérifiés avec données analytiques et documentation technique.",
+    "viewAllProducts": "Voir Tous les Produits",
+    "aboutTitle": "À Propos",
+    "aboutDisclaimer": "Nous fournissons des quantités R&D d'intermédiaires sur projet et ne fabriquons pas d'API commerciaux. Les impuretés sont réservées à la recherche et à l'analyse.",
+    "divisionsTitle": "Cinq Divisions Chimiques",
+    "divisionsSubtitle": "Services de synthèse, d'analyse et de chimie spécialisée pour la R&D pharmaceutique.",
+    "exploreAllDivisions": "Voir Toutes les Divisions",
+    "servicesTitle": "Nos Services",
+    "servicesSubtitle": "Synthèse chimique et support analytique pour la recherche et le développement.",
+    "whyChooseTitle": "Pourquoi Nous Choisir",
+    "rdTitle": "Recherche & Développement",
+    "qualityTitle": "Assurance Qualité",
+    "processTitle": "Notre Méthode de Travail",
+    "processSubtitle": "Six étapes claires de votre demande initiale à la livraison du composé vérifié.",
+    "processSteps": [
+      {
+        "stepNumber": "01",
+        "title": "Demande & Analyse Technique",
+        "description": "Nous vérifions la structure cible, le numéro CAS, la quantité, la pureté et la faisabilité."
+      },
+      {
+        "stepNumber": "02",
+        "title": "Plan de Synthèse & Devis",
+        "description": "Nous étudions la voie de synthèse et envoyons un devis clair avec délai et périmètre."
+      },
+      {
+        "stepNumber": "03",
+        "title": "NDA & Lancement",
+        "description": "Nous signons un accord de confidentialité (NDA) sur demande pour protéger vos données."
+      },
+      {
+        "stepNumber": "04",
+        "title": "Synthèse & Purification",
+        "description": "Nous réalisons la synthèse multi-étapes et purifions par chromatographie ou cristallisation."
+      },
+      {
+        "stepNumber": "05",
+        "title": "Contrôle Analytique",
+        "description": "Nous confirmons l'identité et la pureté par HPLC, LC-MS / HRMS et RMN multinucléaire."
+      },
+      {
+        "stepNumber": "06",
+        "title": "Documents & Livraison",
+        "description": "Nous expédions le composé avec un Certificat d'Analyse (CoA), les spectres et la FDS (SDS)."
+      }
+    ],
+    "industriesTitle": "Secteurs Desservis",
+    "industriesSubtitle": "Nous accompagnons les équipes R&D qualifiées des secteurs pharmaceutique et chimique.",
+    "industries": [
+      {
+        "title": "R&D Pharmaceutique",
+        "description": "Nous fournissons des intermédiaires et molécules sur mesure pour la découverte et les procédés."
+      },
+      {
+        "title": "Biotech & Sciences de la Vie",
+        "description": "Nous proposons des fluorophores, sondes et blocs de construction pour les essais et l'imagerie."
+      },
+      {
+        "title": "Laboratoires Analytiques & QC",
+        "description": "Nous fournissons des impuretés caractérisées et produits de dégradation pour la validation."
+      },
+      {
+        "title": "CRO & Universités",
+        "description": "Nous synthétisons des squelettes non commerciaux, hétérocycles et composés organiques."
+      }
+    ],
+    "expertiseTeamTitle": "Notre Expertise & Équipe",
+    "qualityCapabilitiesCta": "Qualité & Capacités Techniques",
+    "learnMore": "En Savoir Plus",
+    "readMore": "Lire la Suite",
+    "heroSearchPlaceholder": "Rechercher par numéro CAS, nom du produit, SKU ou formule...",
+    "heroSearchButton": "Rechercher"
+  },
+  "products": {
+    "title": "Catalogue de Produits",
+    "subtitle": "Parcourez nos composés de recherche pharmaceutique, colorants NIR et cyanines, fluorescéines et rhodamines, et conjugués colorant–médicament.",
+    "searchPlaceholder": "Rechercher par nom, SKU, CAS, PubChem CID, formule ou catégorie...",
+    "allCategories": "Toutes les Catégories",
+    "allAvailability": "Toute Disponibilité",
+    "alphaFilter": "Filtre A–Z",
+    "allLetters": "Tous",
+    "allProductsTitle": "Tous les Produits",
+    "newestTitle": "Nouveaux Produits",
+    "newestSubtitle": "Composés de recherche et étalons ajoutés récemment.",
+    "featuredTitle": "Produits en Vedette",
+    "featuredSubtitle": "Sélection de composés phares et intermédiaires de spécialité.",
+    "viewAll": "Voir Tout",
+    "viewProductDetails": "Voir la Fiche Produit",
+    "featuredBadge": "Vedette",
+    "noNewest": "Aucun nouveau produit disponible pour le moment.",
+    "noFeatured": "Aucun produit en vedette sélectionné pour le moment.",
+    "noLetterResults": "Aucun produit ne commence par « {{letter}} ».",
+    "filterFeaturedOnly": "En Vedette Uniquement",
+    "sortLabel": "Trier par",
+    "sortNewest": "Nouveautés & Sélection",
+    "sortNameAsc": "Nom (A–Z)",
+    "sortNameDesc": "Nom (Z–A)",
+    "sortAvailability": "Disponibilité en Stock",
+    "showingCount": "Affichage de {{count}} sur {{total}} composés",
+    "noResultsTitle": "Aucun composé correspondant trouvé",
+    "noResultsDesc": "Modifiez votre recherche ou vos filtres, ou soumettez une demande de synthèse sur mesure.",
+    "errorTitle": "Catalogue Temporairement Indisponible",
+    "loadError": "Impossible de charger les produits pour le moment. Veuillez réessayer ultérieurement.",
+    "requestCustom": "Demander une Synthèse sur Mesure",
+    "viewDetails": "Voir les Détails",
+    "requestQuote": "Demander un Devis",
+    "sku": "Référence SKU",
+    "cas": "Numéro CAS",
+    "pubchemCid": "PubChem CID",
+    "smiles": "SMILES",
+    "formula": "Formule Brute",
+    "mw": "Masse Molaire",
+    "whatWeOffer": "Ce Que Nous Proposons",
+    "category": "Catégorie",
+    "packSizes": "Conditionnements Standards",
+    "availability": "Disponibilité",
+    "priceRef": "Prix Indicatif",
+    "stock": {
+      "in_stock": "En Stock",
+      "low_stock": "Stock Limité",
+      "out_of_stock": "Sur Commande / Épuisé"
+    },
+    "details": {
+      "breadcrumbHome": "Accueil",
+      "breadcrumbProducts": "Produits",
+      "chemicalInfo": "Informations Chimiques",
+      "technicalSpecs": "Spécifications Techniques",
+      "overview": "Description du Produit",
+      "documents": "Documentation Technique",
+      "downloadTds": "Télécharger la Fiche Technique (TDS)",
+      "downloadSds": "Télécharger la Fiche de Sécurité (FDS / SDS)",
+      "noDocuments": "Les fiches techniques et de sécurité spécifiques au lot sont fournies sur demande ou à l'expédition.",
+      "contactSales": "Contacter les Ventes",
+      "directInquiryTitle": "Demande d'Information et de Devis Produit",
+      "directInquiryDesc": "Indiquez la quantité souhaitée et vos délais. Notre équipe scientifique vous répond sous un jour ouvré.",
+      "relatedTitle": "Composés Associés",
+      "researchUseNotice": "Avertissement : Fourni exclusivement pour la recherche en laboratoire et le développement analytique par des professionnels qualifiés.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "downloadProductPdf": "Télécharger la fiche PDF",
+      "downloadCoa": "Télécharger le CoA",
+      "downloadHplc": "Télécharger le rapport HPLC",
+      "downloadNmr": "Télécharger le rapport RMN"
+    },
+    "purity": "Pureté",
+    "storageCondition": "Conditions de stockage",
+    "leadTime": "Délai de livraison"
+  },
+  "forms": {
+    "fullName": "Nom Complet",
+    "companyName": "Nom de l'Entreprise",
+    "businessEmail": "E-mail Professionnel",
+    "country": "Pays",
+    "phone": "Numéro de Téléphone",
+    "subject": "Objet",
+    "message": "Message",
+    "serviceDivision": "Service / Division Produit",
+    "selectServiceDivision": "Sélectionner une division de service...",
+    "catalogStandardsOption": "Catalogue de Produits / Étalons de Référence",
+    "productName": "Nom du Produit / Référence",
+    "selectProduct": "Sélectionner un produit du catalogue (ou préciser ci-dessous)",
+    "customProduct": "Ou préciser une molécule sur mesure / CAS / structure",
+    "requiredQuantity": "Quantité Requise",
+    "quantityPlaceholder": "ex. : 25 mg, 1 g, 50 g",
+    "projectRequirements": "Exigences du Projet",
+    "additionalMessage": "Message Complémentaire",
+    "attachment": "Pièce jointe (Optionnel — ChemDraw .cdx/.cdxml, MOL, SDF, PDF, DOCX, PNG/JPG jusqu’à 10 Mo)",
+    "chooseFile": "Choisir un Fichier",
+    "removeFile": "Supprimer",
+    "ndaLabel": "Demander un Accord de Confidentialité (NDA) :",
+    "ndaDesc": "Veuillez envoyer un NDA mutuel avant le partage des voies de synthèse ou structures confidentielles.",
+    "privacyConsentPrefix": "J'ai lu et compris la",
+    "privacyConsentSuffix": ". J'autorise Chembros Pharma à utiliser mes données pour répondre à ma demande.",
+    "submitInquiry": "Envoyer la Demande",
+    "submitQuote": "Envoyer la Demande de Devis",
+    "submitting": "Envoi en cours...",
+    "successTitle": "Demande Enregistrée",
+    "successMessage": "Merci. Votre référence {{ref}} a été transmise à notre équipe scientifique.",
+    "errorFallback": "Impossible d'envoyer la demande. Veuillez vérifier vos informations et réessayer.",
+    "validation": {
+      "fullNameRequired": "Veuillez saisir votre nom complet.",
+      "companyRequired": "Veuillez saisir le nom de votre entreprise ou organisation.",
+      "countryRequired": "Veuillez saisir votre pays.",
+      "serviceRequired": "Veuillez sélectionner une catégorie de service.",
+      "productRequired": "Veuillez saisir un nom de produit, une molécule cible ou une description de structure.",
+      "quantityRequired": "Veuillez préciser la quantité souhaitée.",
+      "emailRequired": "Veuillez saisir votre e-mail professionnel.",
+      "emailInvalid": "Veuillez saisir une adresse e-mail professionnelle valide.",
+      "subjectRequired": "Veuillez indiquer l'objet de votre demande.",
+      "messageRequired": "Veuillez saisir votre message ou vos besoins.",
+      "requirementsRequired": "Veuillez décrire les exigences du projet ou la quantité souhaitée.",
+      "privacyRequired": "Veuillez accepter la Politique de Confidentialité avant d'envoyer votre demande.",
+      "fileTypeInvalid": "Type de fichier non pris en charge. Formats autorisés : PDF, DOC, DOCX, JPG, PNG, WEBP, ChemDraw (.cdx, .cdxml), MOL (.mol) ou SDF (.sdf).",
+      "fileSizeExceeded": "La taille du fichier dépasse la limite de 10 Mo. Veuillez importer un fichier plus léger."
+    },
+    "supportingFilesLabel": "Fichiers joints (Optionnel — ChemDraw .cdx/.cdxml, MOL, SDF, PDF, DOC, DOCX, PNG, JPG, WEBP jusqu’à 10 Mo)"
+  },
+  "pages": {
+    "about": {
+      "bannerTitle": "À Propos de Nous",
+      "bannerSubtitle": "Synthèse chimique de précision, rigueur analytique et partenariats scientifiques durables.",
+      "expertiseHeading": "Expertise Scientifique",
+      "capabilitiesHeading": "Capacités de Recherche",
+      "infrastructureHeading": "Infrastructure de Laboratoire",
+      "commitmentHeading": "Engagement Qualité",
+      "disclaimerPrimary": "Chembros Pharma fournit des quantités de recherche et développement d'intermédiaires sur projet et ne fabrique pas d'API commerciaux.",
+      "disclaimerSecondary": "Les matériaux d'impuretés sont destinés exclusivement à la recherche et à l'analyse. Ils ne constituent pas des matériaux de référence certifiés sauf mention explicite."
+    },
+    "services": {
+      "bannerTitle": "Cinq Divisions Chimiques Spécialisées",
+      "seoTitle": "Divisions Chimiques",
+      "seoDesc": "Découvrez les cinq divisions chimiques spécialisées de Chembros Pharma : Intermédiaires API, Synthèse sur Mesure, Synthèse d'Impuretés, Colorants Fluorescents et Chimie Fine.",
+      "bannerSubtitle": "Solutions complètes de chimie de synthèse et d'étalons analytiques adaptées aux échéances pharmaceutiques.",
+      "divisionBadge": "Division Chimique Spécialisée",
+      "otherDivisions": "Autres Divisions Spécialisées",
+      "deliverablesTitle": "Livrables Clés",
+      "discussService": "Discuter de ce Service"
+    },
+    "rd": {
+      "bannerTitle": "Recherche & Développement",
+      "bannerSubtitle": "Guidés par la Science. Centrés sur l'Innovation.",
+      "equipmentTitle": "Équipements et Capacités de Laboratoire"
+    },
+    "quality": {
+      "bannerTitle": "Qualité & Capacités Techniques",
+      "bannerSubtitle": "Vérification analytique, documentation structurée et livrables fiables.",
+      "frameworkTitle": "Caractérisation, Exécution & Dossiers Analytiques",
+      "areas": [
+        {
+          "title": "Expertise Technique",
+          "description": "Synthèse organique multi-étapes, chimie hétérocyclique, résolution chirale, synthèse de fluorophores et optimisation de voies pour petites molécules complexes."
+        },
+        {
+          "title": "Capacités Analytiques",
+          "description": "Suivi réactionnel en cours de procédé et vérification finale par HPLC (UV / PDA / ELSD), LC-MS / HRMS et accès RMN multinucléaire (1H, 13C, 19F, 31P, 2D)."
+        },
+        {
+          "title": "Approche Qualité",
+          "description": "Protocoles analytiques internes structurés axés sur la confirmation d'identité, la pureté chromatographique et la traçabilité des lots."
+        },
+        {
+          "title": "Régularité des Produits",
+          "description": "Numérotation de lots définie, stockage contrôlé (2–8°C ou -20°C selon le besoin) et conditionnement en flacons ambrés scellés."
+        },
+        {
+          "title": "Caractérisation & Exécution de Projet",
+          "description": "Exécution par jalons avec aperçus spectraux intermédiaires, purification par chromatographie flash ou HPLC préparative et contrôles finaux."
+        },
+        {
+          "title": "Documentation & Dossiers Analytiques",
+          "description": "Chaque lot est accompagné d'un Certificat d'Analyse (CoA), des spectres clés (HPLC, MS, RMN) et d'une Fiche de Données de Sécurité (FDS)."
+        }
+      ],
+      "disclaimer": "Chembros Pharma fournit des quantités R&D d'intermédiaires sur projet et ne fabrique pas d'API commerciaux. Les matériaux d'impuretés sont destinés exclusivement à la recherche et à l'analyse et ne sont pas des matériaux de référence certifiés sauf mention explicite."
+    },
+    "contact": {
+      "bannerTitle": "Contactez-Nous",
+      "bannerSubtitle": "Échangez directement avec notre équipe de coordination scientifique et commerciale.",
+      "infoTitle": "Coordonnées de l'Entreprise",
+      "formTitle": "Envoyer un Message",
+      "emailLabel": "Demandes Générales",
+      "salesEmailLabel": "Ventes & Devis",
+      "phoneLabel": "Téléphone",
+      "addressLabel": "Adresse du Laboratoire"
+    },
+    "quote": {
+      "bannerTitle": "Demander un Devis",
+      "bannerSubtitle": "Soumettez vos besoins en produits catalogue, synthèses sur mesure ou étalons de référence.",
+      "formTitle": "Formulaire de Devis et Synthèse sur Mesure",
+      "guidanceTitle": "Informations Utiles pour Accélérer Votre Devis",
+      "confidentialityTitle": "Avis de Confidentialité",
+      "confidentialityDesc": "Toutes les demandes, structures chimiques et pièces jointes sont traitées de manière strictement confidentielle et stockées sur un serveur privé réservé aux administrateurs.",
+      "guidanceItems": [
+        "Nom du composé, SKU du catalogue, numéro CAS ou PubChem CID",
+        "Quantité cible (mg, g ou échelle laboratoire jusqu'au kilogramme)",
+        "Pureté chromatographique minimale et dossier analytique requis",
+        "Délais souhaités ou spécifications de sel / marquage isotopique"
+      ]
+    },
+    "privacy": {
+      "badge": "Confidentialité & Protection des Données",
+      "bannerTitle": "Confidentialité & Protection des Données",
+      "bannerSubtitle": "Comment Chembros Pharma collecte, stocke et protège les données des demandes.",
+      "ndaBannerTitle": "Disponibilité NDA & Stockage Privé des Structures",
+      "ndaBannerDesc": "Des accords de confidentialité mutuels (NDA) sont disponibles sur demande. Les structures chimiques et fichiers importés sont stockés dans un espace privé réservé aux administrateurs.",
+      "ndaBannerCta": "Demander un Devis / NDA",
+      "policyHeading": "Politique de Confidentialité"
+    },
+    "terms": {
+      "bannerTitle": "Conditions Générales",
+      "bannerSubtitle": "Conditions d'utilisation du site, informations produits et usage en recherche."
+    }
+  },
+  "footer": {
+    "quickLinks": "Liens Rapides",
+    "importantPages": "Pages Importantes",
+    "servicesTitle": "Services",
+    "productsTitle": "Produits",
+    "contactTitle": "Coordonnées",
+    "socialTitle": "Réseaux",
+    "privacyPolicy": "Politique de Confidentialité",
+    "terms": "Conditions Générales",
+    "linkedin": "LinkedIn"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "clearFilters": "Réinitialiser les Filtres",
+    "retry": "Réessayer"
+  }
+}
