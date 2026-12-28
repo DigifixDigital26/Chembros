@@ -6,8 +6,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 
 import { getEnvConfig } from './config/env.js';
-import { checkDatabaseHealth } from './config/db.js';
-import { uploadsRoot, privateUploadsRoot } from './services/storageService.js';
 import { apiLimiter } from './middleware/rateLimitMiddleware.js';
 import { attachCookies, sanitizeInputs } from './middleware/securityMiddleware.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
@@ -25,8 +23,8 @@ import productRepository from './repositories/productRepository.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = uploadsRoot;
-const privateUploadsDir = privateUploadsRoot;
+const uploadsDir = path.join(__dirname, 'uploads');
+const privateUploadsDir = path.join(__dirname, 'private_uploads');
 const clientDistDir = path.resolve(__dirname, '..', 'client', 'dist');
 
 export const createApp = () => {
@@ -73,8 +71,7 @@ export const createApp = () => {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization', 'Accept'],
-      optionsSuccessStatus: 204
+      allowedHeaders: ['Content-Type', 'X-CSRF-Token']
     })
   );
 
@@ -107,24 +104,11 @@ export const createApp = () => {
     next();
   });
 
-  app.get('/api/health', async (req, res) => {
-    const database = await checkDatabaseHealth();
+  app.get('/api/health', (req, res) => {
     res.json({
       success: true,
       status: 'ok',
       service: 'chembros-pharma-api',
-      database,
-      timestamp: new Date().toISOString()
-    });
-  });
-
-  app.get('/api/health/db', async (req, res) => {
-    const database = await checkDatabaseHealth();
-    res.status(database.connected ? 200 : 503).json({
-      success: database.connected,
-      status: database.connected ? 'ok' : 'error',
-      service: 'chembros-pharma-api',
-      database,
       timestamp: new Date().toISOString()
     });
   });

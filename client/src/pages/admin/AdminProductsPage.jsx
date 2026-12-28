@@ -51,9 +51,8 @@ const AdminProductsPage = () => {
       });
       setProducts(data.products || []);
       setPagination(data.pagination || { total: 0, page: 1, pages: 1 });
-    } catch (err) {
+    } catch {
       setProducts([]);
-      setFeedback(err.response?.data?.message || 'Unable to load products. Please check your connection.');
     } finally {
       setLoading(false);
     }

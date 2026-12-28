@@ -44,9 +44,8 @@ const AdminCategoriesPage = () => {
     try {
       const { data } = await api.get('/admin/categories');
       setCategories(data.categories || []);
-    } catch (err) {
+    } catch {
       setCategories([]);
-      setFeedback(err.response?.data?.message || 'Unable to load categories. Please check your connection.');
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { resolveBackendAssetUrl } from '../config/api.js';
+import { API_BASE_URL, API_ORIGIN } from '../services/api.js';
 
 export const normalizeBrandString = (text) => {
   if (typeof text !== 'string') return text;
@@ -59,7 +59,29 @@ export const safeHref = (url = '', { allowRelative = true, fallback = '#' } = {}
   return fallback;
 };
 
-export const resolveAssetUrl = (url = '') => resolveBackendAssetUrl(url);
+export const resolveAssetUrl = (url = '') => {
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed === '/api' || trimmed.startsWith('/api/')) {
+    const suffix = trimmed.slice('/api'.length);
+    return `${API_BASE_URL}${suffix}`;
+  }
+  if (trimmed === 'api' || trimmed.startsWith('api/')) {
+    const suffix = trimmed.slice('api'.length);
+    return `${API_BASE_URL}${suffix}`;
+  }
+  if (trimmed.startsWith('/uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : trimmed;
+  }
+  if (trimmed.startsWith('uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}/${trimmed}` : `/${trimmed}`;
+  }
+  return trimmed;
+};
 
 export const formatDate = (value, lang = 'en') => {
   if (!value) return '—';

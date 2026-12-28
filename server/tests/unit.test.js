@@ -10,7 +10,7 @@ import connectDB, { getSupabase } from '../config/db.js';
 import { DEMO_PRODUCTS } from '../../client/src/data/demoProducts.js';
 import { SITE_CONTENT } from '../../client/src/data/siteContent.js';
 import { safeHref, resolveAssetUrl } from '../../client/src/utils/formatters.js';
-import { API_BASE_URL, API_ORIGIN, buildApiUrl } from '../../client/src/config/api.js';
+import { API_BASE_URL, API_ORIGIN, normalizeApiBaseUrl } from '../../client/src/services/api.js';
 
 test('validateEnv rejects missing or weak production secrets and missing Supabase config', () => {
   const snapshot = { ...process.env };
@@ -200,13 +200,6 @@ test('HTTP smoke checks without DB: /api/health, 401 admin guards, and removed e
     assert.equal(healthJson.success, true);
     assert.equal(healthJson.status, 'ok');
     assert.equal(healthJson.service, 'chembros-pharma-api');
-    assert.equal(healthJson.database.connected, false);
-
-    const dbHealth = await fetch(`${base}/api/health/db`);
-    assert.equal(dbHealth.status, 503);
-    const dbHealthJson = await dbHealth.json();
-    assert.equal(dbHealthJson.success, false);
-    assert.equal(dbHealthJson.database.connected, false);
 
     assert.equal((await fetch(`${base}/api/admin/products`, { method: 'POST' })).status, 401);
     assert.equal((await fetch(`${base}/api/admin/inventory/dashboard`)).status, 401);
@@ -239,12 +232,18 @@ test('Static client siteContent & DEMO_PRODUCTS are intact and safeHref blocks j
   assert.equal(safeHref('https://www.linkedin.com', { allowRelative: false }), 'https://www.linkedin.com');
   assert.equal(safeHref('/products'), '/products');
   assert.equal(parseCookies('a=1; __proto__=bad; chembros_csrf_token=tok').chembros_csrf_token, 'tok');
-  assert.equal(API_BASE_URL, 'http://localhost:5000/api');
-  assert.equal(API_ORIGIN, 'http://localhost:5000');
-  assert.equal(buildApiUrl('/products'), 'http://localhost:5000/api/products');
-  assert.equal(resolveAssetUrl('/uploads/products/images/a.jpg'), 'http://localhost:5000/uploads/products/images/a.jpg');
+  assert.equal(API_BASE_URL, '/api');
+  assert.equal(API_ORIGIN, '');
+  assert.equal(normalizeApiBaseUrl(''), '/api');
+  assert.equal(normalizeApiBaseUrl('https://backend.example.com'), 'https://backend.example.com/api');
+  assert.equal(normalizeApiBaseUrl('https://backend.example.com/'), 'https://backend.example.com/api');
+  assert.equal(normalizeApiBaseUrl('https://backend.example.com/api'), 'https://backend.example.com/api');
+  assert.equal(normalizeApiBaseUrl('https://backend.example.com/api/'), 'https://backend.example.com/api');
+  assert.equal(normalizeApiBaseUrl('https://backend.example.com/api/api'), 'https://backend.example.com/api');
+  assert.equal(resolveAssetUrl('/uploads/products/images/a.jpg'), '/uploads/products/images/a.jpg');
   assert.equal(resolveAssetUrl('/images/demo 1.jpg'), '/images/demo 1.jpg');
-  assert.equal(resolveAssetUrl('/api/products/slug/x/pdf'), 'http://localhost:5000/api/products/slug/x/pdf');
+  assert.equal(resolveAssetUrl('/api/products/slug/x/pdf'), '/api/products/slug/x/pdf');
+  assert.equal(resolveAssetUrl('https://cdn.example.com/img.jpg'), 'https://cdn.example.com/img.jpg');
 });
 
 test('getEnvConfig returns Supabase config and validates SUPABASE_URL; getSupabase requires initialization', async () => {

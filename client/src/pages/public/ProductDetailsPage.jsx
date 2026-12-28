@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 
 import api from '../../services/api.js';
-import { buildApiUrl } from '../../config/api.js';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import { getLocalizedValue, resolveAssetUrl } from '../../utils/formatters.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
@@ -350,7 +349,7 @@ const ProductDetailsPage = () => {
   const nmrUrl = resolveAssetUrl(product.nmrReport?.approved !== false ? product.nmrReport?.url || '' : '');
 
   const pdfDownloadUrl = !product.isDemo
-    ? buildApiUrl(`/products/slug/${encodeURIComponent(product.slug)}/pdf?lang=${currentLang}`)
+    ? resolveAssetUrl(`/api/products/slug/${encodeURIComponent(product.slug)}/pdf?lang=${currentLang}`)
     : '';
 
   const availabilityText =

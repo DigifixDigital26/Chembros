@@ -5,12 +5,8 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-export const uploadsRoot = process.env.UPLOADS_DIR
-  ? path.resolve(process.env.UPLOADS_DIR)
-  : path.resolve(__dirname, '..', 'uploads');
-export const privateUploadsRoot = process.env.PRIVATE_UPLOADS_DIR
-  ? path.resolve(process.env.PRIVATE_UPLOADS_DIR)
-  : path.resolve(__dirname, '..', 'private_uploads');
+export const uploadsRoot = path.resolve(__dirname, '..', 'uploads');
+export const privateUploadsRoot = path.resolve(__dirname, '..', 'private_uploads');
 
 export const sanitizeDisplayFilename = (originalName = 'file') => {
   const base = path
