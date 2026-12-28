@@ -55,8 +55,12 @@ const AdminInventoryPage = () => {
         }
       );
       setPagination(data.pagination || { total: 0, page: 1, pages: 1 });
-    } catch {
+    } catch (err) {
       setItems([]);
+      setFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Unable to load inventory data. Please check your connection.'
+      });
     } finally {
       setLoading(false);
     }

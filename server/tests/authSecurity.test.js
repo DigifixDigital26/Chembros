@@ -72,7 +72,9 @@ test('Email service handles Resend delivery, API errors, invalid sender domain, 
   } finally {
     setResendClientFactory(null);
     process.env = snapshot;
-    validateEnv({ forceReload: true });
+    if (process.env.JWT_SECRET && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      validateEnv({ forceReload: true });
+    }
   }
 });
 
@@ -336,12 +338,15 @@ test('2-step OTP login, attempt limits, resend cooldown, expiration, reuse, and 
     });
     assert.equal(reuseRes.status, 400);
   } finally {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
     Object.assign(adminRepository, orig);
     Object.assign(authSecurityRepository, orig);
     Object.assign(emailService, orig);
     process.env = snapshot;
-    validateEnv({ forceReload: true });
-    await new Promise((resolve) => server.close(resolve));
+    if (process.env.JWT_SECRET && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      validateEnv({ forceReload: true });
+    }
   }
 });
 
@@ -534,11 +539,14 @@ test('Forgot password, reset password, token expiry/reuse, and session invalidat
     });
     assert.equal(expiredRes.status, 400);
   } finally {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
     Object.assign(adminRepository, orig);
     Object.assign(authSecurityRepository, orig);
     Object.assign(emailService, orig);
     process.env = snapshot;
-    validateEnv({ forceReload: true });
-    await new Promise((resolve) => server.close(resolve));
+    if (process.env.JWT_SECRET && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      validateEnv({ forceReload: true });
+    }
   }
 });

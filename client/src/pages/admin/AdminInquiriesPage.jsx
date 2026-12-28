@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Archive, ArchiveRestore, Download, Eye, MessageSquarePlus, Search, Send, Trash2 } from 'lucide-react';
 import api from '../../services/api.js';
-import { formatDateTime, resolveAssetUrl } from '../../utils/formatters.js';
+import { formatDateTime } from '../../utils/formatters.js';
 import LoadingSpinner from '../../components/common/LoadingSpinner.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
 import Modal from '../../components/common/Modal.jsx';
@@ -68,8 +68,9 @@ const AdminInquiriesPage = () => {
       });
       setInquiries(data.inquiries || []);
       setPagination(data.pagination || { total: 0, page: 1, pages: 1 });
-    } catch {
+    } catch (err) {
       setInquiries([]);
+      setFeedback(err.response?.data?.message || 'Unable to load inquiries. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -207,14 +208,45 @@ const AdminInquiriesPage = () => {
     }
   };
 
-  const exportUrl = (() => {
-    const params = new URLSearchParams();
-    if (search.trim()) params.set('search', search.trim());
-    if (typeFilter) params.set('type', typeFilter);
-    if (statusFilter) params.set('status', statusFilter);
-    if (archivedFilter) params.set('archived', archivedFilter);
-    return resolveAssetUrl(`/api/admin/inquiries/export?${params.toString()}`);
-  })();
+  const triggerBlobDownload = (blobData, filename) => {
+    const objectUrl = window.URL.createObjectURL(blobData);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(objectUrl);
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      const { data } = await api.get('/admin/inquiries/export', {
+        params: {
+          search: search.trim() || undefined,
+          type: typeFilter || undefined,
+          status: statusFilter || undefined,
+          archived: archivedFilter || undefined
+        },
+        responseType: 'blob'
+      });
+      triggerBlobDownload(data, 'chembros-enquiries-export.csv');
+    } catch (err) {
+      setFeedback(err.response?.data?.message || 'Could not export inquiries CSV.');
+    }
+  };
+
+  const handleDownloadAttachment = async (inquiry) => {
+    if (!inquiry?._id) return;
+    try {
+      const { data } = await api.get(`/admin/inquiries/${inquiry._id}/attachment`, {
+        responseType: 'blob'
+      });
+      triggerBlobDownload(data, inquiry.attachment?.filename || 'attachment');
+    } catch (err) {
+      setFeedback(err.response?.data?.message || 'Could not download attachment.');
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -277,14 +309,14 @@ const AdminInquiriesPage = () => {
           <option value="true">Archived Only</option>
           <option value="all">All Records</option>
         </select>
-        <a
-          href={exportUrl}
-          download="chembros-enquiries-export.csv"
+        <button
+          type="button"
+          onClick={handleExportCsv}
           className="btn-outline justify-center text-xs md:col-span-2"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Export CSV</span>
-        </a>
+        </button>
       </div>
 
       {/* Inquiries Table */}
@@ -519,16 +551,14 @@ const AdminInquiriesPage = () => {
 
             {selected.attachment?.url && (
               <div>
-                <a
-                  href={resolveAssetUrl(selected.attachment.url)}
-                  download={selected.attachment.filename || 'attachment'}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => handleDownloadAttachment(selected)}
                   className="btn-outline text-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download Attachment ({selected.attachment.filename || 'File'})</span>
-                </a>
+                </button>
               </div>
             )}
 

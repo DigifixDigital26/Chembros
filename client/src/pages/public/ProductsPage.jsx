@@ -504,8 +504,8 @@ const ProductsPage = () => {
                   {pagination.pages > 1 && (
                     <div className="mt-6">
                       <Pagination
-                        currentPage={pagination.page}
-                        totalPages={pagination.pages}
+                        page={pagination.page}
+                        pages={pagination.pages}
                         onPageChange={(nextPage) => updateParam('page', String(nextPage))}
                       />
                     </div>

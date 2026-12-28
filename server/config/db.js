@@ -10,6 +10,43 @@ export const getSupabase = () => {
   return supabase;
 };
 
+export const checkDatabaseHealth = async () => {
+  if (!supabase) {
+    return {
+      connected: false,
+      status: 'disconnected'
+    };
+  }
+
+  const startedAt = Date.now();
+  try {
+    const { error } = await supabase
+      .from('Category')
+      .select('id')
+      .limit(1);
+
+    if (error) {
+      return {
+        connected: false,
+        status: 'error',
+        latencyMs: Date.now() - startedAt
+      };
+    }
+
+    return {
+      connected: true,
+      status: 'connected',
+      latencyMs: Date.now() - startedAt
+    };
+  } catch {
+    return {
+      connected: false,
+      status: 'error',
+      latencyMs: Date.now() - startedAt
+    };
+  }
+};
+
 const connectDB = async () => {
   const { supabaseUrl, supabaseSecretKey } = getEnvConfig();
 

@@ -1,4 +1,4 @@
-import { API_ORIGIN } from '../services/api.js';
+import { resolveBackendAssetUrl } from '../config/api.js';
 
 export const normalizeBrandString = (text) => {
   if (typeof text !== 'string') return text;
@@ -59,16 +59,7 @@ export const safeHref = (url = '', { allowRelative = true, fallback = '#' } = {}
   return fallback;
 };
 
-export const resolveAssetUrl = (url = '') => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url;
-  }
-  if ((url.startsWith('/uploads/') || url.startsWith('/api/')) && API_ORIGIN) {
-    return `${API_ORIGIN}${url}`;
-  }
-  return url;
-};
+export const resolveAssetUrl = (url = '') => resolveBackendAssetUrl(url);
 
 export const formatDate = (value, lang = 'en') => {
   if (!value) return '—';

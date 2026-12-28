@@ -76,7 +76,9 @@ const AdminProductFormPage = () => {
           setForm((prev) => ({ ...prev, category: prev.category || list[0]._id }));
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        setError(err.response?.data?.message || 'Unable to load product categories.');
+      });
 
     if (!isEditing) {
       api

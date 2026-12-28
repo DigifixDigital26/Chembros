@@ -9,7 +9,8 @@ import { createApp } from '../app.js';
 import connectDB, { getSupabase } from '../config/db.js';
 import { DEMO_PRODUCTS } from '../../client/src/data/demoProducts.js';
 import { SITE_CONTENT } from '../../client/src/data/siteContent.js';
-import { safeHref } from '../../client/src/utils/formatters.js';
+import { safeHref, resolveAssetUrl } from '../../client/src/utils/formatters.js';
+import { API_BASE_URL, API_ORIGIN, buildApiUrl } from '../../client/src/config/api.js';
 
 test('validateEnv rejects missing or weak production secrets and missing Supabase config', () => {
   const snapshot = { ...process.env };
@@ -32,6 +33,9 @@ test('validateEnv rejects missing or weak production secrets and missing Supabas
     assert.throws(() => validateEnv({ forceReload: true }), /SUPABASE_URL is required/);
   } finally {
     process.env = snapshot;
+    if (process.env.JWT_SECRET && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      validateEnv({ forceReload: true });
+    }
   }
 });
 
@@ -192,6 +196,17 @@ test('HTTP smoke checks without DB: /api/health, 401 admin guards, and removed e
     const health = await fetch(`${base}/api/health`);
     assert.equal(health.status, 200);
     assert.equal(health.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const healthJson = await health.json();
+    assert.equal(healthJson.success, true);
+    assert.equal(healthJson.status, 'ok');
+    assert.equal(healthJson.service, 'chembros-pharma-api');
+    assert.equal(healthJson.database.connected, false);
+
+    const dbHealth = await fetch(`${base}/api/health/db`);
+    assert.equal(dbHealth.status, 503);
+    const dbHealthJson = await dbHealth.json();
+    assert.equal(dbHealthJson.success, false);
+    assert.equal(dbHealthJson.database.connected, false);
 
     assert.equal((await fetch(`${base}/api/admin/products`, { method: 'POST' })).status, 401);
     assert.equal((await fetch(`${base}/api/admin/inventory/dashboard`)).status, 401);
@@ -203,7 +218,8 @@ test('HTTP smoke checks without DB: /api/health, 401 admin guards, and removed e
     assert.equal((await fetch(`${base}/api/inventory/stats`)).status, 404);
     assert.equal((await fetch(`${base}/api/products`, { method: 'POST' })).status, 404);
     assert.equal((await fetch(`${base}/api/inquiries`)).status, 404);
-    assert.equal((await fetch(`${base}/api/auth/forgot-password`, { method: 'POST' })).status, 404);
+    assert.equal((await fetch(`${base}/api/users`)).status, 404);
+    assert.equal((await fetch(`${base}/api/auth/forgot-password`, { method: 'POST' })).status, 400);
     assert.equal((await fetch(`${base}/uploads/inquiries/secret.pdf`)).status, 403);
   } finally {
     await new Promise((resolve) => server.close(resolve));
@@ -223,6 +239,12 @@ test('Static client siteContent & DEMO_PRODUCTS are intact and safeHref blocks j
   assert.equal(safeHref('https://www.linkedin.com', { allowRelative: false }), 'https://www.linkedin.com');
   assert.equal(safeHref('/products'), '/products');
   assert.equal(parseCookies('a=1; __proto__=bad; chembros_csrf_token=tok').chembros_csrf_token, 'tok');
+  assert.equal(API_BASE_URL, 'http://localhost:5000/api');
+  assert.equal(API_ORIGIN, 'http://localhost:5000');
+  assert.equal(buildApiUrl('/products'), 'http://localhost:5000/api/products');
+  assert.equal(resolveAssetUrl('/uploads/products/images/a.jpg'), 'http://localhost:5000/uploads/products/images/a.jpg');
+  assert.equal(resolveAssetUrl('/images/demo 1.jpg'), '/images/demo 1.jpg');
+  assert.equal(resolveAssetUrl('/api/products/slug/x/pdf'), 'http://localhost:5000/api/products/slug/x/pdf');
 });
 
 test('getEnvConfig returns Supabase config and validates SUPABASE_URL; getSupabase requires initialization', async () => {
@@ -249,6 +271,8 @@ test('getEnvConfig returns Supabase config and validates SUPABASE_URL; getSupaba
     }, /SUPABASE_URL is required/);
   } finally {
     process.env = snapshot;
-    validateEnv({ forceReload: true });
+    if (process.env.JWT_SECRET && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      validateEnv({ forceReload: true });
+    }
   }
 });

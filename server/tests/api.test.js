@@ -53,7 +53,7 @@ test.before(async () => {
 test.after(async () => {
   try {
     const supabase = getSupabase();
-    if (createdInquiryId) await supabase.from('Inquiry').delete().eq('id', createdInquiryId);
+    if (createdInquiryId) await supabase.from('enquiries').delete().eq('id', createdInquiryId);
     if (createdProductId) await supabase.from('Product').delete().eq('id', createdProductId);
     if (createdCategoryId) await supabase.from('Category').delete().eq('id', createdCategoryId);
     await supabase.from('profiles').delete().eq('email', 'testadmin@chembrospharma.example');

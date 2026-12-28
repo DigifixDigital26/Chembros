@@ -50,11 +50,21 @@ export const validateEnv = ({ forceReload = false } = {}) => {
       process.env.FRONTEND_URL ||
       (isProd ? 'https://chembros-2.onrender.com' : 'http://localhost:5173')
   ).trim();
-  const allowedOrigins = rawClientUrls
+  const parsedOrigins = rawClientUrls
     .split(',')
     .map((u) => u.trim())
     .filter(Boolean)
     .map((u) => normalizeOrigin(u));
+
+  if (!isProd && !isTest) {
+    for (const devOrigin of ['http://localhost:5173', 'http://127.0.0.1:5173']) {
+      if (!parsedOrigins.includes(devOrigin)) {
+        parsedOrigins.push(devOrigin);
+      }
+    }
+  }
+
+  const allowedOrigins = Array.from(new Set(parsedOrigins));
 
   if (isProd && allowedOrigins.length === 0) {
     throw new Error('Environment error: CLIENT_URL is required in production.');

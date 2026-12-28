@@ -8,6 +8,8 @@ import { validateCasNumber, validateMolecularFormula } from '../utils/validators
 import { verifyUploadedSignatures } from '../middleware/uploadMiddleware.js';
 import { generateProductPdfBuffer } from '../services/productPdfService.js';
 import adminRepository from '../repositories/adminRepository.js';
+import authSecurityRepository from '../repositories/authSecurityRepository.js';
+import emailService from '../services/emailService.js';
 import productRepository from '../repositories/productRepository.js';
 import inquiryRepository from '../repositories/inquiryRepository.js';
 
@@ -156,11 +158,21 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     createdAt: '2026-12-24T10:00:00.000Z'
   };
 
+  const otpsStore = [];
+  let capturedOtp = '';
+
   const orig = {
     findByEmail: adminRepository.findByEmail,
     findAdminById: adminRepository.findById,
     updateAdminById: adminRepository.updateById,
     listActiveAdmins: adminRepository.listActiveAdmins,
+    otpCreate: authSecurityRepository.createOtp,
+    otpFindLatest: authSecurityRepository.findLatestActiveOtp,
+    otpInvalidate: authSecurityRepository.invalidateActiveOtpsForAdmin,
+    otpMarkUsed: authSecurityRepository.markOtpUsed,
+    otpCleanup: authSecurityRepository.cleanupExpiredOtps,
+    emailSendOtp: emailService.sendAdminOtpEmail,
+    emailSendLoginAlert: emailService.sendLoginAlertEmail,
     prodFindById: productRepository.findById,
     prodFindBySlug: productRepository.findBySlug,
     prodAdjust: productRepository.adjustInventoryQuantity,
@@ -175,6 +187,36 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
   adminRepository.findById = async () => adminUser;
   adminRepository.updateById = async (_id, u) => ({ ...adminUser, ...u });
   adminRepository.listActiveAdmins = async () => [{ id: adminId, _id: adminId, name: adminUser.name, email: adminUser.email, role: 'admin' }];
+  authSecurityRepository.createOtp = async ({ adminId: aId, otpHash, expiresAt }) => {
+    const rec = {
+      id: crypto.randomUUID(),
+      admin_id: aId,
+      otp_hash: otpHash,
+      expires_at: expiresAt,
+      attempts: 0,
+      used_at: null,
+      created_at: new Date().toISOString()
+    };
+    otpsStore.push(rec);
+    return rec;
+  };
+  authSecurityRepository.findLatestActiveOtp = async (aId) =>
+    [...otpsStore].reverse().find((r) => r.admin_id === aId && !r.used_at && new Date(r.expires_at).getTime() > Date.now()) || null;
+  authSecurityRepository.invalidateActiveOtpsForAdmin = async (aId) => {
+    for (const r of otpsStore) {
+      if (r.admin_id === aId && !r.used_at) r.used_at = new Date().toISOString();
+    }
+  };
+  authSecurityRepository.markOtpUsed = async (otpId) => {
+    const found = otpsStore.find((r) => r.id === otpId);
+    if (found) found.used_at = new Date().toISOString();
+  };
+  authSecurityRepository.cleanupExpiredOtps = async () => {};
+  emailService.sendAdminOtpEmail = async ({ otp }) => {
+    capturedOtp = otp;
+    return { success: true, id: 'mock-otp' };
+  };
+  emailService.sendLoginAlertEmail = async () => ({ success: true, id: 'mock-alert' });
   productRepository.findById = async (id) => (id === prodId ? prodState : null);
   productRepository.findBySlug = async (slug, opts) => {
     if (slug === 'active-compound') return prodState;
@@ -204,7 +246,7 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     const port = server.address().port;
     const base = `http://127.0.0.1:${port}`;
 
-    // Login
+    // Login Step 1 & Step 2 (OTP)
     const loginRes = await fetch(`${base}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:5173' },
@@ -212,12 +254,27 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     });
     assert.equal(loginRes.status, 200);
     const loginData = await loginRes.json();
-    const cookies = loginRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    assert.equal(loginData.requiresOtp, true);
+    const challengeCookies = loginRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+
+    const verifyRes = await fetch(`${base}/api/auth/verify-otp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: challengeCookies,
+        Origin: 'http://localhost:5173',
+        'X-CSRF-Token': loginData.csrfToken
+      },
+      body: JSON.stringify({ otp: capturedOtp })
+    });
+    assert.equal(verifyRes.status, 200);
+    const verifyData = await verifyRes.json();
+    const cookies = verifyRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
     const authHeaders = {
       'Content-Type': 'application/json',
       Cookie: cookies,
       Origin: 'http://localhost:5173',
-      'X-CSRF-Token': loginData.csrfToken
+      'X-CSRF-Token': verifyData.csrfToken
     };
 
     // Inventory +5 mg, -5 mg, manual 127 mg, negative rejection
@@ -320,11 +377,24 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     assert.ok(sitemapXml.includes('/products/active-compound'));
     assert.ok(!sitemapXml.includes('draft-compound'));
   } finally {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
     Object.assign(adminRepository, {
       findByEmail: orig.findByEmail,
       findById: orig.findAdminById,
       updateById: orig.updateAdminById,
       listActiveAdmins: orig.listActiveAdmins
+    });
+    Object.assign(authSecurityRepository, {
+      createOtp: orig.otpCreate,
+      findLatestActiveOtp: orig.otpFindLatest,
+      invalidateActiveOtpsForAdmin: orig.otpInvalidate,
+      markOtpUsed: orig.otpMarkUsed,
+      cleanupExpiredOtps: orig.otpCleanup
+    });
+    Object.assign(emailService, {
+      sendAdminOtpEmail: orig.emailSendOtp,
+      sendLoginAlertEmail: orig.emailSendLoginAlert
     });
     Object.assign(productRepository, {
       findById: orig.prodFindById,
@@ -338,6 +408,5 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
       updateById: orig.inqUpdateById,
       findAllForExport: orig.inqExport
     });
-    await new Promise((resolve) => server.close(resolve));
   }
 });

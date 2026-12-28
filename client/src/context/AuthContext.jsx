@@ -4,11 +4,21 @@ import api, { setCsrfToken } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
+const PUBLIC_ADMIN_AUTH_PATHS = [
+  '/admin/login',
+  '/admin/forgot-password',
+  '/admin/reset-password'
+];
+
 export const AuthProvider = ({ children }) => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isPublicAuthPage = PUBLIC_ADMIN_AUTH_PATHS.some((p) =>
+    location.pathname.startsWith(p)
+  );
+  const isProtectedAdminRoute = isAdminRoute && !isPublicAuthPage;
   const [admin, setAdmin] = useState(null);
-  const [loading, setLoading] = useState(isAdminRoute);
+  const [loading, setLoading] = useState(isProtectedAdminRoute);
 
   const loadCurrentAdmin = useCallback(async () => {
     setLoading(true);
@@ -25,12 +35,12 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (isAdminRoute && !admin) {
+    if (isProtectedAdminRoute && !admin) {
       loadCurrentAdmin();
-    } else if (!isAdminRoute) {
+    } else if (!isProtectedAdminRoute) {
       setLoading(false);
     }
-  }, [isAdminRoute, admin, loadCurrentAdmin]);
+  }, [isProtectedAdminRoute, admin, loadCurrentAdmin]);
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
