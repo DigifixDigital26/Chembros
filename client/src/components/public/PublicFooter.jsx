@@ -67,17 +67,17 @@ const PublicFooter = () => {
             <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <Link to={buildPath('/about')} className="inline-flex min-h-[32px] items-center text-[#D5DAE3] transition-colors hover:text-white">
-                  News &amp; Events
+                  Know Us
                 </Link>
               </li>
               <li>
                 <Link to={buildPath('/products')} className="inline-flex min-h-[32px] items-center text-[#D5DAE3] transition-colors hover:text-white">
-                  Downloads
+                  Products
                 </Link>
               </li>
               <li>
-                <Link to={buildPath('/quality')} className="inline-flex min-h-[32px] items-center text-[#D5DAE3] transition-colors hover:text-white">
-                  Certificates / CoA
+                <Link to={buildPath('/divisions/api-intermediates')} className="inline-flex min-h-[32px] items-center text-[#D5DAE3] transition-colors hover:text-white">
+                  Divisions
                 </Link>
               </li>
             </ul>
