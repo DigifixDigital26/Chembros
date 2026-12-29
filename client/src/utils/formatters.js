@@ -59,6 +59,31 @@ export const safeHref = (url = '', { allowRelative = true, fallback = '#' } = {}
   return fallback;
 };
 
+const WEBP_MIGRATED_IMAGE_BASENAMES = new Set([
+  'about-lab',
+  'agrochem-lab',
+  'demo 1',
+  'demo 2',
+  'demo 3',
+  'desk 2',
+  'desk',
+  'hero-lab',
+  'medchem-lab',
+  'quality-lab',
+  'rd-facility',
+  'scaleup-lab',
+  'standards-lab',
+  'synthesis-lab'
+]);
+
+const normalizeStaticImagePath = (trimmed) => {
+  const match = /^\/images\/(.+)\.(jpe?g)$/i.exec(trimmed);
+  if (match && WEBP_MIGRATED_IMAGE_BASENAMES.has(match[1])) {
+    return `/images/${match[1]}.webp`;
+  }
+  return trimmed;
+};
+
 export const resolveAssetUrl = (url = '') => {
   if (typeof url !== 'string') return '';
   const trimmed = url.trim();
@@ -66,21 +91,22 @@ export const resolveAssetUrl = (url = '') => {
   if (/^(https?:|data:|blob:)/i.test(trimmed)) {
     return trimmed;
   }
-  if (trimmed === '/api' || trimmed.startsWith('/api/')) {
-    const suffix = trimmed.slice('/api'.length);
+  const normalizedStatic = normalizeStaticImagePath(trimmed);
+  if (normalizedStatic === '/api' || normalizedStatic.startsWith('/api/')) {
+    const suffix = normalizedStatic.slice('/api'.length);
     return `${API_BASE_URL}${suffix}`;
   }
-  if (trimmed === 'api' || trimmed.startsWith('api/')) {
-    const suffix = trimmed.slice('api'.length);
+  if (normalizedStatic === 'api' || normalizedStatic.startsWith('api/')) {
+    const suffix = normalizedStatic.slice('api'.length);
     return `${API_BASE_URL}${suffix}`;
   }
-  if (trimmed.startsWith('/uploads/')) {
-    return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : trimmed;
+  if (normalizedStatic.startsWith('/uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}${normalizedStatic}` : normalizedStatic;
   }
-  if (trimmed.startsWith('uploads/')) {
-    return API_ORIGIN ? `${API_ORIGIN}/${trimmed}` : `/${trimmed}`;
+  if (normalizedStatic.startsWith('uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}/${normalizedStatic}` : `/${normalizedStatic}`;
   }
-  return trimmed;
+  return normalizedStatic;
 };
 
 export const formatDate = (value, lang = 'en') => {

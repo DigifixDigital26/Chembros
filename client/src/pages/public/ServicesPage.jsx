@@ -5,6 +5,7 @@ import { DIVISIONS } from '../../data/divisionsData.js';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
 import CtaBanner from '../../components/public/CtaBanner.jsx';
+import FormulationProductSection from '../../components/public/FormulationProductSection.jsx';
 
 const ORDERED_DIVISIONS = [
   {
@@ -172,6 +173,8 @@ const ServicesPage = () => {
           })}
         </div>
       </section>
+
+      <FormulationProductSection surfaceOrder="services" />
 
       <CtaBanner />
     </>

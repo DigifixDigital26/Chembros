@@ -24,33 +24,42 @@ import { getLocalizedValue, resolveAssetUrl } from '../../utils/formatters.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
 import ProductCard from '../../components/public/ProductCard.jsx';
 import CtaBanner from '../../components/public/CtaBanner.jsx';
+import FormulationProductSection from '../../components/public/FormulationProductSection.jsx';
 
 const INDUSTRIES = [
   {
     title: 'Pharmaceutical & Biotechnology R&D',
     description: 'Supporting drug discovery and process research with custom intermediates and reference compounds.',
-    image: '/images/synthesis-lab.jpg',
+    image: '/images/synthesis-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     icon: Building2,
     link: '/divisions/api-intermediates'
   },
   {
     title: 'Medicinal Chemistry Teams',
     description: 'Focused heterocyclic scaffolds, building blocks and non-commercial molecules for analog synthesis.',
-    image: '/images/medchem-lab.jpg',
+    image: '/images/medchem-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     icon: FlaskConical,
     link: '/divisions/custom-synthesis'
   },
   {
     title: 'Analytical & Quality Control Labs',
     description: 'Well-characterized process impurities and degradants for HPLC/LC-MS method development and stability work.',
-    image: '/images/standards-lab.jpg',
+    image: '/images/standards-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     icon: Microscope,
     link: '/divisions/impurity-synthesis'
   },
   {
     title: 'Academic & Research Institutes',
     description: 'Small research pack sizes with full CoA, spectra and SDS documentation for university laboratories.',
-    image: '/images/rd-facility.jpg',
+    image: '/images/rd-facility.webp',
+    imageWidth: 1152,
+    imageHeight: 864,
     icon: GraduationCap,
     link: '/academic-program'
   }
@@ -138,7 +147,7 @@ const HomePage = () => {
   const [productsLoading, setProductsLoading] = useState(true);
 
   const hero = content?.hero;
-  const heroImg = resolveAssetUrl(hero?.image?.url || '/images/hero-lab.jpg');
+  const heroImg = resolveAssetUrl(hero?.image?.url || '/images/hero-lab.webp');
   const heroHeadline = t('hero.headline');
   const heroTagline = t('hero.tagline');
   const supportingServicesRaw = t('hero.servicesList', { returnObjects: true });
@@ -182,6 +191,9 @@ const HomePage = () => {
         <img
           src={heroImg}
           alt={heroHeadline}
+          width="1344"
+          height="756"
+          loading="eager"
           fetchPriority="high"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-center"
@@ -303,9 +315,12 @@ const HomePage = () => {
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded border border-[#D4DBE4] bg-white p-2 shadow-subtle">
               <img
-                src="/images/about-lab.jpeg"
+                src="/images/about-lab.webp"
                 alt="Chembros Pharma R&D synthesis laboratory"
+                width="1280"
+                height="960"
                 loading="lazy"
+                decoding="async"
                 className="h-64 w-full rounded object-cover sm:h-80"
               />
             </div>
@@ -364,7 +379,10 @@ const HomePage = () => {
                     <img
                       src={ind.image}
                       alt={ind.title}
+                      width={ind.imageWidth}
+                      height={ind.imageHeight}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
@@ -431,6 +449,9 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Separate Independent Section: Formulation & Product Development */}
+      <FormulationProductSection surfaceOrder="home" />
 
       {/* 6. WHY CHOOSE CHEMBROS */}
       <section className="bg-white py-14">

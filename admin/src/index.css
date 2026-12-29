@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', Arial, sans-serif;
+    color: #1F2430;
+    background-color: #F4F5F7;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', 'Inter', Arial, sans-serif;
+    color: #1F2430;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .container-corporate {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#D7262E] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#B81D24] focus:outline-none focus:ring-2 focus:ring-[#D7262E]/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-navy {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#1B2A41] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#131F30] focus:outline-none focus:ring-2 focus:ring-[#1B2A41]/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded border border-[#E2E5EB] bg-white px-5 py-2.5 text-sm font-medium text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E] focus:outline-none focus:ring-2 focus:ring-[#D7262E]/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input-corporate {
+    @apply w-full rounded border border-[#E2E5EB] bg-white px-3.5 py-2.5 text-sm text-[#1F2430] placeholder-[#5B6270] transition-colors focus:border-[#D7262E] focus:outline-none focus:ring-1 focus:ring-[#D7262E];
+  }
+
+  .card-corporate {
+    @apply rounded border border-[#E2E5EB] bg-white shadow-subtle;
+  }
+
+  .section-heading-bar {
+    @apply relative border-b border-[#E2E5EB] pb-3;
+  }
+
+  .section-heading-bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    background-color: #C62828;
+  }
+}

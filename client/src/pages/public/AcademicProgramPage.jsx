@@ -1,6 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FileText, FlaskConical, GraduationCap, Microscope, Paperclip, Send } from 'lucide-react';
+import {
+  ArrowRight,
+  Beaker,
+  CheckCircle2,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Microscope,
+  Paperclip,
+  Send,
+  Users
+} from 'lucide-react';
 import api from '../../services/api.js';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
@@ -23,10 +34,181 @@ const GUIDANCE_PROGRAMS = [
   }
 ];
 
+const PROJECT_COLLABORATION_TRANSLATIONS = {
+  en: {
+    eyebrow: 'Academic & Industry Collaboration',
+    heading: 'Formulation Research & Product Development Projects',
+    paragraphs: [
+      'Students, researchers, academic institutions, individuals, startups and entrepreneurs can approach Chembros Pharma to discuss formulation research, product development ideas and project requirements.',
+      'We welcome discussions related to custom formulation research, prototype development, cosmetic and skincare formulations, fragrance development, herbal product research and other product development projects.'
+    ],
+    whoCanApproachTitle: 'Who Can Approach Us?',
+    whoCanApproachGroups: [
+      'Students',
+      'Research Scholars',
+      'Academic Institutions',
+      'Startups and Entrepreneurs',
+      'Cosmetic and Personal Care Brands',
+      'Perfume and Fragrance Businesses',
+      'Established Manufacturers',
+      'Independent Product Developers'
+    ],
+    discussionAreasTitle: 'Areas of Project Discussion',
+    discussionAreas: [
+      'Formulation Research Projects',
+      'Custom Product Development Projects',
+      'Research and Development Support',
+      'Prototype Development',
+      'Cosmetic and Skincare Formulation Projects',
+      'Fragrance and Perfume Development Projects',
+      'Herbal and Natural Product Research',
+      'Hair Care and Personal Care Formulation Projects',
+      'Home Care Product Formulation Projects',
+      'Industrial and Academic Collaboration'
+    ],
+    processTitle: 'Project Collaboration Process',
+    stagePrefix: 'STAGE',
+    processStages: [
+      'Share Your Project Idea',
+      'Discuss Project Requirements',
+      'Technical Feasibility Discussion',
+      'Formulation or Research Planning',
+      'Prototype and Development Discussion'
+    ],
+    ctaHeading: 'Have a Formulation or Product Development Project?',
+    ctaDescription:
+      'Share your project idea or research requirements with Chembros Pharma. Our team can discuss suitable formulation development, R&D and prototype development possibilities based on your requirements.',
+    ctaButton: 'Discuss Your Project'
+  },
+  fr: {
+    eyebrow: 'Collaboration Académique & Industrielle',
+    heading: 'Projets de Recherche en Formulation et Développement de Produits',
+    paragraphs: [
+      'Les étudiants, chercheurs, établissements académiques, particuliers, startups et entrepreneurs peuvent contacter Chembros Pharma pour discuter de recherche en formulation, d’idées de développement de produits et des exigences de leurs projets.',
+      'Nous accueillons les discussions liées à la recherche en formulation sur mesure, au développement de prototypes, aux formulations cosmétiques et de soins de la peau, au développement de parfums, à la recherche sur les produits à base de plantes et à d’autres projets de développement de produits.'
+    ],
+    whoCanApproachTitle: 'Qui Peut Nous Contacter ?',
+    whoCanApproachGroups: [
+      'Étudiants',
+      'Chercheurs et Doctorants',
+      'Établissements Académiques',
+      'Startups et Entrepreneurs',
+      'Marques Cosmétiques et de Soins Personnels',
+      'Entreprises de Parfumerie et Fragrances',
+      'Fabricants Établis',
+      'Développeurs de Produits Indépendants'
+    ],
+    discussionAreasTitle: 'Domaines de Discussion de Projet',
+    discussionAreas: [
+      'Projets de Recherche en Formulation',
+      'Projets de Développement de Produits sur Mesure',
+      'Soutien en Recherche et Développement',
+      'Développement de Prototypes',
+      'Projets de Formulation Cosmétique et Soins de la Peau',
+      'Projets de Développement de Parfums et Fragrances',
+      'Recherche sur les Produits à Base de Plantes et Naturels',
+      'Projets de Formulation Capillaire et Soins Personnels',
+      'Projets de Formulation de Produits Ménagers',
+      'Collaboration Industrielle et Académique'
+    ],
+    processTitle: 'Processus de Collaboration de Projet',
+    stagePrefix: 'ÉTAPE',
+    processStages: [
+      'Partagez Votre Idée de Projet',
+      'Discutez des Exigences du Projet',
+      'Discussion de Faisabilité Technique',
+      'Planification de Formulation ou de Recherche',
+      'Discussion sur les Prototypes et le Développement'
+    ],
+    ctaHeading: 'Vous Avez un Projet de Formulation ou de Développement de Produit ?',
+    ctaDescription:
+      'Partagez votre idée de projet ou vos besoins de recherche avec Chembros Pharma. Notre équipe pourra discuter des possibilités adaptées de développement de formulation, de R&D et de prototypage selon vos exigences.',
+    ctaButton: 'Discuter de Votre Projet'
+  },
+  zh: {
+    eyebrow: '学术与产业合作',
+    heading: '配方研究与产品开发项目',
+    paragraphs: [
+      '学生、研究人员、高校与科研院所、个人、初创企业及创业者均可联系 Chembros Pharma，探讨配方研究、产品开发构想与项目具体需求。',
+      '我们欢迎围绕定制配方研究、原型开发、化妆品与护肤品配方、香氛开发、草本产品研究及其他产品开发项目的交流与探讨。'
+    ],
+    whoCanApproachTitle: '哪些对象可以联系我们？',
+    whoCanApproachGroups: [
+      '学生',
+      '科研学者',
+      '高校与学术机构',
+      '初创企业与创业者',
+      '化妆品与个人护理品牌',
+      '香水与香氛企业',
+      '成熟制造企业',
+      '独立产品开发人员'
+    ],
+    discussionAreasTitle: '项目交流与合作方向',
+    discussionAreas: [
+      '配方研究项目',
+      '定制产品开发项目',
+      '研究与开发支持',
+      '原型开发',
+      '化妆品与护肤配方项目',
+      '香水与香氛开发项目',
+      '草本与天然产物研究',
+      '护发与个人护理配方项目',
+      '家居护理产品配方项目',
+      '产学研协同合作'
+    ],
+    processTitle: '项目合作流程',
+    stagePrefix: '阶段',
+    processStages: [
+      '分享您的项目构想',
+      '沟通项目具体需求',
+      '技术可行性探讨',
+      '配方或研究方案规划',
+      '原型与开发讨论'
+    ],
+    ctaHeading: '有配方或产品开发项目需求吗？',
+    ctaDescription:
+      '欢迎向 Chembros Pharma 分享您的项目构想或科研需求。我们的团队将根据您的具体要求，探讨合适的配方开发、研发支持与原型制备方案。',
+    ctaButton: '洽谈您的项目'
+  }
+};
+
+const pickTextField = (primary, fallback, key) => {
+  const val = primary?.[key];
+  return typeof val === 'string' && val.trim().length > 0 ? val : fallback[key];
+};
+
+const pickArrayField = (primary, fallback, key) => {
+  const enItems = Array.isArray(fallback?.[key]) ? fallback[key] : [];
+  const rawItems = Array.isArray(primary?.[key]) ? primary[key] : [];
+  if (rawItems.length === 0) return enItems;
+  return enItems.map((enItem, idx) => {
+    const rawItem = rawItems[idx];
+    return typeof rawItem === 'string' && rawItem.trim().length > 0 ? rawItem : enItem;
+  });
+};
+
 const AcademicProgramPage = () => {
   const { currentLang, buildPath } = useLocalizedPath();
   const verificationRef = useRef(null);
   const guidanceRef = useRef(null);
+
+  const enProjectCollab = PROJECT_COLLABORATION_TRANSLATIONS.en;
+  const rawProjectCollab = PROJECT_COLLABORATION_TRANSLATIONS[currentLang] || enProjectCollab;
+  const projectCollab = {
+    eyebrow: pickTextField(rawProjectCollab, enProjectCollab, 'eyebrow'),
+    heading: pickTextField(rawProjectCollab, enProjectCollab, 'heading'),
+    paragraphs: pickArrayField(rawProjectCollab, enProjectCollab, 'paragraphs'),
+    whoCanApproachTitle: pickTextField(rawProjectCollab, enProjectCollab, 'whoCanApproachTitle'),
+    whoCanApproachGroups: pickArrayField(rawProjectCollab, enProjectCollab, 'whoCanApproachGroups'),
+    discussionAreasTitle: pickTextField(rawProjectCollab, enProjectCollab, 'discussionAreasTitle'),
+    discussionAreas: pickArrayField(rawProjectCollab, enProjectCollab, 'discussionAreas'),
+    processTitle: pickTextField(rawProjectCollab, enProjectCollab, 'processTitle'),
+    stagePrefix: pickTextField(rawProjectCollab, enProjectCollab, 'stagePrefix'),
+    processStages: pickArrayField(rawProjectCollab, enProjectCollab, 'processStages'),
+    ctaHeading: pickTextField(rawProjectCollab, enProjectCollab, 'ctaHeading'),
+    ctaDescription: pickTextField(rawProjectCollab, enProjectCollab, 'ctaDescription'),
+    ctaButton: pickTextField(rawProjectCollab, enProjectCollab, 'ctaButton')
+  };
 
   const [formState, setFormState] = useState({
     fullName: '',
@@ -358,6 +540,127 @@ const AcademicProgramPage = () => {
                 <span>{submitting ? 'Submitting...' : 'Submit Verification Request'}</span>
               </button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Formulation Research & Product Development Projects */}
+      <section className="border-t border-[#D4DBE4] bg-[#F1F4F8] py-14">
+        <div className="container-corporate space-y-12">
+          {/* Heading & Main Description */}
+          <div className="max-w-4xl">
+            <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#C62828]">
+              {projectCollab.eyebrow}
+            </span>
+            <h2 className="mt-2 font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
+              {projectCollab.heading}
+            </h2>
+            <div className="mt-2.5 h-[2px] w-14 bg-[#C62828]" aria-hidden="true" />
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#4A5565] sm:text-base">
+              {projectCollab.paragraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Who Can Approach Us & Areas of Project Discussion */}
+          <div className="grid gap-8 lg:grid-cols-12">
+            {/* Who Can Approach Us? */}
+            <div className="rounded border border-[#D4DBE4] bg-white p-6 shadow-subtle lg:col-span-5">
+              <div className="flex items-center gap-2.5">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-white">
+                  <Users className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#1B2A41]">
+                  {projectCollab.whoCanApproachTitle}
+                </h3>
+              </div>
+              <div className="mt-2.5 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
+              <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                {projectCollab.whoCanApproachGroups.map((group, idx) => (
+                  <div
+                    key={`${idx}-${group}`}
+                    className="flex items-center gap-3 rounded border border-[#E2E5EB] bg-[#F8F9FB] px-3.5 py-2.5 text-sm font-medium text-[#1F2430]"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-[11px] font-bold text-white">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{group}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Areas of Project Discussion */}
+            <div className="rounded border border-[#D4DBE4] bg-white p-6 shadow-subtle lg:col-span-7">
+              <div className="flex items-center gap-2.5">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-white">
+                  <Beaker className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#1B2A41]">
+                  {projectCollab.discussionAreasTitle}
+                </h3>
+              </div>
+              <div className="mt-2.5 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {projectCollab.discussionAreas.map((area, idx) => (
+                  <div
+                    key={`${idx}-${area}`}
+                    className="flex items-start gap-2.5 rounded border border-[#E2E5EB] bg-[#F8F9FB] p-3.5 text-sm text-[#1F2430]"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C62828]" />
+                    <span>{area}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Project Collaboration Process */}
+          <div>
+            <h3 className="font-display text-xl font-bold text-[#1B2A41] sm:text-2xl">
+              {projectCollab.processTitle}
+            </h3>
+            <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {projectCollab.processStages.map((stage, idx) => (
+                <div
+                  key={`${idx}-${stage}`}
+                  className="rounded border border-[#D4DBE4] bg-white p-5 shadow-subtle"
+                >
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#C62828]">
+                    {projectCollab.stagePrefix} {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <h4 className="mt-1.5 font-display text-sm font-semibold leading-snug text-[#1B2A41]">
+                    {stage}
+                  </h4>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Academic Program CTA */}
+          <div className="rounded border border-[#1B2A41] bg-[#1B2A41] p-6 text-white shadow-subtle sm:p-8">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+              <div className="max-w-2xl">
+                <div className="mb-3 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
+                <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                  {projectCollab.ctaHeading}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#D5DAE3] sm:text-base">
+                  {projectCollab.ctaDescription}
+                </p>
+              </div>
+              <Link
+                to={`${buildPath('/contact')}?subject=${encodeURIComponent(
+                  'Formulation Research & Product Development Project'
+                )}`}
+                className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded bg-white px-6 py-3 text-sm font-semibold text-[#1B2A41] transition-colors hover:bg-[#F1F4F8] md:w-auto"
+              >
+                <span>{projectCollab.ctaButton}</span>
+                <ArrowRight className="h-4 w-4 text-[#1B2A41]" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -53,7 +53,7 @@ export const DEMO_PRODUCTS = [
 
     images: [
       {
-        url: "/images/demo 1.jpg",
+        url: "/images/demo 1.webp",
         alt: "Rivaroxaban",
       },
     ],
@@ -116,7 +116,7 @@ export const DEMO_PRODUCTS = [
 
     images: [
       {
-        url: "/images/demo 2.jpeg",
+        url: "/images/demo 2.webp",
         alt: "IR-780 iodide",
       },
     ],
@@ -183,7 +183,7 @@ export const DEMO_PRODUCTS = [
 
     images: [
       {
-        url: "/images/demo 3.jpeg",
+        url: "/images/demo 3.webp",
         alt: "Fluorescein",
       },
     ],

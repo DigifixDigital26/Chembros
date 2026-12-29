@@ -430,6 +430,8 @@ const ProductDetailsPage = () => {
                 <img
                   src={activeImage}
                   alt={name}
+                  loading="eager"
+                  decoding="async"
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
@@ -457,6 +459,8 @@ const ProductDetailsPage = () => {
                     <img
                       src={resolveAssetUrl(img.url)}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="max-h-full max-w-full object-contain"
                     />
                   </button>

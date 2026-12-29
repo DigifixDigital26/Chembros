@@ -27,7 +27,15 @@ const PublicFooter = () => {
         <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/15 pb-8 sm:flex-row sm:items-center">
           <div>
             <Link to={buildPath('/')} className="inline-block focus:outline-none">
-              <img src="/images/footer logo.svg" alt="Chembros Pharma" className="h-10 w-auto" />
+              <img
+                src="/images/footer logo.svg"
+                alt="Chembros Pharma"
+                width="626"
+                height="95"
+                loading="lazy"
+                decoding="async"
+                className="h-10 w-auto"
+              />
             </Link>
             <p className="mt-2 text-xs font-medium tracking-wide text-white/90">
               Precision Chemistry · Reliable Partnerships

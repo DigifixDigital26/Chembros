@@ -538,6 +538,18 @@ test('Forgot password, reset password, token expiry/reuse, and session invalidat
       })
     });
     assert.equal(expiredRes.status, 400);
+
+    // 7. When ADMIN_URL is configured, forgot-password generates reset link targeting ADMIN_URL/reset-password
+    process.env.ADMIN_URL = 'https://admin.chembrospharma.com';
+    validateEnv({ forceReload: true });
+    lastResetUrl = '';
+    const adminUrlForgotRes = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'admin@chembrospharma.com' })
+    });
+    assert.equal(adminUrlForgotRes.status, 200);
+    assert.ok(lastResetUrl.startsWith('https://admin.chembrospharma.com/reset-password?token='));
   } finally {
     server.closeAllConnections?.();
     await new Promise((resolve) => server.close(resolve));

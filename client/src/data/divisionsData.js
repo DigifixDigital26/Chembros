@@ -5,7 +5,9 @@ export const DIVISIONS = [
     route: '/divisions/api-intermediates',
     legacyRoute: '/api-intermediates',
     icon: 'Layers',
-    image: '/images/desk.jpg',
+    image: '/images/desk.webp',
+    imageWidth: 1200,
+    imageHeight: 900,
     serviceCategoryValue: 'API & Pharmaceutical Intermediates',
     translations: {
       en: {
@@ -89,7 +91,9 @@ export const DIVISIONS = [
     route: '/divisions/custom-synthesis',
     legacyRoute: '/custom-synthesis',
     icon: 'FlaskConical',
-    image: '/images/desk 2.jpg',
+    image: '/images/desk 2.webp',
+    imageWidth: 1200,
+    imageHeight: 900,
     serviceCategoryValue: 'Custom Synthesis & Contract Research',
     translations: {
       en: {
@@ -185,7 +189,9 @@ export const DIVISIONS = [
     route: '/divisions/impurity-synthesis',
     legacyRoute: '/impurity-synthesis',
     icon: 'Microscope',
-    image: '/images/standards-lab.jpg',
+    image: '/images/standards-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     serviceCategoryValue: 'Pharmaceutical Impurity Synthesis',
     translations: {
       en: {
@@ -269,7 +275,9 @@ export const DIVISIONS = [
     route: '/divisions/fluorescent-dyes',
     legacyRoute: '/fluorescent-dyes',
     icon: 'Sparkles',
-    image: '/images/medchem-lab.jpg',
+    image: '/images/medchem-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     serviceCategoryValue: 'Fluorescent Dyes & Specialty Fluorophores',
     translations: {
       en: {
@@ -344,7 +352,9 @@ export const DIVISIONS = [
     route: '/divisions/specialty-fine-chemicals',
     legacyRoute: '/specialty-fine-chemicals',
     icon: 'Atom',
-    image: '/images/scaleup-lab.jpg',
+    image: '/images/scaleup-lab.webp',
+    imageWidth: 864,
+    imageHeight: 1152,
     serviceCategoryValue: 'Specialty & Fine Chemicals',
     translations: {
       en: {

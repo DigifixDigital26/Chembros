@@ -6,7 +6,8 @@ import SVGtoPDF from 'svg-to-pdfkit';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const LOGO_SVG_PATH = path.resolve(__dirname, '..', '..', 'client', 'public', 'images', 'chembros-logo.svg');
+const SERVER_LOGO_SVG_PATH = path.resolve(__dirname, '..', 'assets', 'chembros-logo.svg');
+const CLIENT_LOGO_SVG_PATH = path.resolve(__dirname, '..', '..', 'client', 'public', 'images', 'chembros-logo.svg');
 
 const COLORS = {
   primary: '#183153',
@@ -121,8 +122,9 @@ const cleanText = (val) => {
 
 const loadLogoSvg = () => {
   try {
-    if (!fs.existsSync(LOGO_SVG_PATH)) return null;
-    let svg = fs.readFileSync(LOGO_SVG_PATH, 'utf8');
+    const logoPath = fs.existsSync(SERVER_LOGO_SVG_PATH) ? SERVER_LOGO_SVG_PATH : CLIENT_LOGO_SVG_PATH;
+    if (!fs.existsSync(logoPath)) return null;
+    let svg = fs.readFileSync(logoPath, 'utf8');
     // Inline class styles for svg-to-pdfkit compatibility
     svg = svg
       .replace(/class="cls-1"/g, 'fill="#ffffff"')

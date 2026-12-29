@@ -55,8 +55,10 @@ const ResearchDevelopmentPage = () => {
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
             <div className="overflow-hidden rounded border border-[#E3E8ED] bg-[#F5F7F9] p-1.5">
               <img
-                src={resolveAssetUrl(rd?.image?.url || '/images/rd-facility.jpg')}
+                src={resolveAssetUrl(rd?.image?.url || '/images/rd-facility.webp')}
                 alt={rdTrans.headline}
+                width="1152"
+                height="864"
                 loading="lazy"
                 decoding="async"
                 className="h-72 w-full rounded object-cover"
@@ -64,8 +66,10 @@ const ResearchDevelopmentPage = () => {
             </div>
             <div className="overflow-hidden rounded border border-[#E3E8ED] bg-[#F5F7F9] p-1.5">
               <img
-                src={resolveAssetUrl(rd?.secondaryImage?.url || '/images/synthesis-lab.jpg')}
+                src={resolveAssetUrl(rd?.secondaryImage?.url || '/images/synthesis-lab.webp')}
                 alt={rdTrans.equipmentTitle}
+                width="864"
+                height="1152"
                 loading="lazy"
                 decoding="async"
                 className="h-72 w-full rounded object-cover"
@@ -73,8 +77,10 @@ const ResearchDevelopmentPage = () => {
             </div>
             <div className="overflow-hidden rounded border border-[#E3E8ED] bg-[#F5F7F9] p-1.5">
               <img
-                src="/images/medchem-lab.jpg"
+                src="/images/medchem-lab.webp"
                 alt="Analytical preparation bench"
+                width="864"
+                height="1152"
                 loading="lazy"
                 decoding="async"
                 className="h-56 w-full rounded object-cover"
@@ -82,8 +88,10 @@ const ResearchDevelopmentPage = () => {
             </div>
             <div className="overflow-hidden rounded border border-[#E3E8ED] bg-[#F5F7F9] p-1.5">
               <img
-                src="/images/scaleup-lab.jpg"
+                src="/images/scaleup-lab.webp"
                 alt="Pilot scale glass reactors"
+                width="864"
+                height="1152"
                 loading="lazy"
                 decoding="async"
                 className="h-56 w-full rounded object-cover"

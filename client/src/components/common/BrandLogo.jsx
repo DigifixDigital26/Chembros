@@ -15,6 +15,7 @@ const BrandLogo = ({ className = '', size = 'md', compact = false }) => {
       alt="Chembros Pharma"
       width="708"
       height="106"
+      loading="eager"
       className={`block w-auto max-w-full object-contain object-left transition-all duration-200 ${heightClass} ${className}`}
     />
   );

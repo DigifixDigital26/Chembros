@@ -4,5 +4,6 @@ server/uploads/
 !server/uploads/.gitkeep
 server/private_uploads/
 client/dist/
+admin/dist/
 .DS_Store
 *.log

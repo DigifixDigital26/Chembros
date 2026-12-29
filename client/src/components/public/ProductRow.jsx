@@ -36,6 +36,7 @@ const ProductRow = ({ product }) => {
               src={primaryImage}
               alt={name}
               loading="lazy"
+              decoding="async"
               className="max-h-full max-w-full object-contain"
             />
           ) : (

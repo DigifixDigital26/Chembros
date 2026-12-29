@@ -7,14 +7,21 @@ const PLACEHOLDER_SECRETS = new Set([
   'secret'
 ]);
 
-const normalizeOrigin = (rawUrl) => {
+const normalizeOrigin = (rawUrl, label = 'URL') => {
   const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
   const parsed = new URL(trimmed);
   if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error(`Invalid CLIENT_URL protocol: ${trimmed}`);
+    throw new Error(`Invalid ${label} protocol: ${trimmed}`);
   }
   return parsed.origin;
 };
+
+const parseOriginList = (rawValue, label = 'URL') =>
+  String(rawValue || '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean)
+    .map((u) => normalizeOrigin(u, label));
 
 let cachedConfig = null;
 
@@ -50,14 +57,23 @@ export const validateEnv = ({ forceReload = false } = {}) => {
       process.env.FRONTEND_URL ||
       (isProd ? 'https://chembros-2.onrender.com' : 'http://localhost:5173')
   ).trim();
-  const parsedOrigins = rawClientUrls
-    .split(',')
-    .map((u) => u.trim())
-    .filter(Boolean)
-    .map((u) => normalizeOrigin(u));
+  const parsedClientOrigins = parseOriginList(rawClientUrls, 'CLIENT_URL');
+
+  const rawAdminUrls = String(process.env.ADMIN_URL || '').trim();
+  const parsedAdminOrigins = parseOriginList(rawAdminUrls, 'ADMIN_URL');
+
+  const rawCorsOrigins = String(process.env.CORS_ORIGINS || '').trim();
+  const parsedCorsOrigins = parseOriginList(rawCorsOrigins, 'CORS_ORIGINS');
+
+  const parsedOrigins = [...parsedClientOrigins, ...parsedAdminOrigins, ...parsedCorsOrigins];
 
   if (!isProd && !isTest) {
-    for (const devOrigin of ['http://localhost:5173', 'http://127.0.0.1:5173']) {
+    for (const devOrigin of [
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5174'
+    ]) {
       if (!parsedOrigins.includes(devOrigin)) {
         parsedOrigins.push(devOrigin);
       }
@@ -97,7 +113,9 @@ export const validateEnv = ({ forceReload = false } = {}) => {
   const adminEmail = String(process.env.ADMIN_EMAIL || '').toLowerCase().trim();
   const resendApiKey = String(process.env.RESEND_API_KEY || '').trim();
   const emailFrom = String(process.env.EMAIL_FROM || '').trim();
-  const clientUrl = allowedOrigins[0] || 'http://localhost:5173';
+  const clientUrl = parsedClientOrigins[0] || allowedOrigins[0] || 'http://localhost:5173';
+  const adminUrl = parsedAdminOrigins[0] || '';
+  const cookieDomain = String(process.env.COOKIE_DOMAIN || '').trim();
 
   cachedConfig = {
     nodeEnv,
@@ -108,6 +126,8 @@ export const validateEnv = ({ forceReload = false } = {}) => {
     jwtExpiresIn,
     allowedOrigins,
     clientUrl,
+    adminUrl,
+    cookieDomain,
     lowStockThreshold,
     supabaseUrl,
     supabaseSecretKey,

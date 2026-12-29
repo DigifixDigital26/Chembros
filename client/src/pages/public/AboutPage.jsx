@@ -86,10 +86,13 @@ const AboutPage = () => {
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded border border-[#D4DBE4] bg-[#F1F4F8] p-2">
                 <img
-                  src="/images/about-lab.jpeg"
+                  src="/images/about-lab.webp"
                   alt="Chembros Pharma synthesis laboratory"
-                  className="h-64 w-full rounded object-cover sm:h-72"
+                  width="1280"
+                  height="960"
                   loading="lazy"
+                  decoding="async"
+                  className="h-64 w-full rounded object-cover sm:h-72"
                 />
               </div>
             </div>

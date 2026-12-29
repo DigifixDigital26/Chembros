@@ -47,7 +47,7 @@ export const SITE_CONTENT = {
     }
   },
   hero: {
-    image: { url: '/images/hero-lab.jpg', publicId: '' },
+    image: { url: '/images/hero-lab.webp', publicId: '' },
     translations: {
       en: {
         headline: 'Advancing Pharmaceutical Research Through Precision Chemistry',
@@ -73,7 +73,7 @@ export const SITE_CONTENT = {
     }
   },
   about: {
-    image: { url: '/images/about-lab.jpeg', publicId: '' },
+    image: { url: '/images/about-lab.webp', publicId: '' },
     translations: {
       en: {
         sectionTitle: 'About Us',
@@ -124,7 +124,7 @@ export const SITE_CONTENT = {
       id: 'custom-synthesis',
       slug: 'custom-synthesis',
       icon: 'FlaskConical',
-      image: { url: '/images/synthesis-lab.jpg', publicId: '' },
+      image: { url: '/images/synthesis-lab.webp', publicId: '' },
       displayOrder: 1,
       isActive: true,
       translations: {
@@ -170,7 +170,7 @@ export const SITE_CONTENT = {
       id: 'medicinal-chemistry',
       slug: 'medicinal-chemistry',
       icon: 'Atom',
-      image: { url: '/images/medchem-lab.jpg', publicId: '' },
+      image: { url: '/images/medchem-lab.webp', publicId: '' },
       displayOrder: 2,
       isActive: true,
       translations: {
@@ -216,7 +216,7 @@ export const SITE_CONTENT = {
       id: 'impurity-standards',
       slug: 'impurity-standards',
       icon: 'Microscope',
-      image: { url: '/images/standards-lab.jpg', publicId: '' },
+      image: { url: '/images/standards-lab.webp', publicId: '' },
       displayOrder: 3,
       isActive: true,
       translations: {
@@ -262,7 +262,7 @@ export const SITE_CONTENT = {
       id: 'metabolite-standards',
       slug: 'metabolite-standards',
       icon: 'Dna',
-      image: { url: '/images/rd-facility.jpg', publicId: '' },
+      image: { url: '/images/rd-facility.webp', publicId: '' },
       displayOrder: 4,
       isActive: true,
       translations: {
@@ -308,7 +308,7 @@ export const SITE_CONTENT = {
       id: 'agrochemical-discovery',
       slug: 'agrochemical-discovery',
       icon: 'Sprout',
-      image: { url: '/images/agrochem-lab.jpg', publicId: '' },
+      image: { url: '/images/agrochem-lab.webp', publicId: '' },
       displayOrder: 5,
       isActive: true,
       translations: {
@@ -354,7 +354,7 @@ export const SITE_CONTENT = {
       id: 'scale-up-synthesis',
       slug: 'scale-up-synthesis',
       icon: 'Layers',
-      image: { url: '/images/scaleup-lab.jpg', publicId: '' },
+      image: { url: '/images/scaleup-lab.webp', publicId: '' },
       displayOrder: 6,
       isActive: true,
       translations: {
@@ -492,8 +492,8 @@ export const SITE_CONTENT = {
     }
   },
   researchDevelopment: {
-    image: { url: '/images/rd-facility.jpg', publicId: '' },
-    secondaryImage: { url: '/images/synthesis-lab.jpg', publicId: '' },
+    image: { url: '/images/rd-facility.webp', publicId: '' },
+    secondaryImage: { url: '/images/synthesis-lab.webp', publicId: '' },
     translations: {
       en: {
         title: 'Research & Development',
@@ -543,7 +543,7 @@ export const SITE_CONTENT = {
     }
   },
   qualityAssurance: {
-    image: { url: '/images/quality-lab.jpeg', publicId: '' },
+    image: { url: '/images/quality-lab.webp', publicId: '' },
     translations: {
       en: {
         title: 'Quality Assurance',

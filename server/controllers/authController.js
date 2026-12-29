@@ -24,7 +24,7 @@ export const OTP_CHALLENGE_COOKIE_NAME = 'chembros_otp_challenge';
 export const JWT_OTP_AUDIENCE = 'chembros-pharma-admin-otp';
 
 const getCookieBaseOptions = (req) => {
-  const { isProd } = getEnvConfig();
+  const { isProd, cookieDomain } = getEnvConfig();
   const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
   const secure = process.env.COOKIE_SECURE === 'true' || (isProd && isHttps) || isHttps;
   const isCrossSite = Boolean(
@@ -39,11 +39,15 @@ const getCookieBaseOptions = (req) => {
       })()
   );
   const sameSite = (isProd || isCrossSite) && secure ? 'none' : 'strict';
-  return {
+  const options = {
     path: '/',
     sameSite,
     secure
   };
+  if (cookieDomain) {
+    options.domain = cookieDomain;
+  }
+  return options;
 };
 
 const issueSessionCookies = (req, res, admin) => {
@@ -405,8 +409,9 @@ export const forgotPassword = async (req, res, next) => {
       expiresAt
     });
 
-    const { clientUrl } = getEnvConfig();
-    const resetUrl = `${clientUrl}/admin/reset-password?token=${encodeURIComponent(rawToken)}`;
+    const { adminUrl, clientUrl } = getEnvConfig();
+    const resetBase = adminUrl ? `${adminUrl}/reset-password` : `${clientUrl}/admin/reset-password`;
+    const resetUrl = `${resetBase}?token=${encodeURIComponent(rawToken)}`;
 
     const emailResult = await emailService.sendPasswordResetEmail({
       resetUrl,

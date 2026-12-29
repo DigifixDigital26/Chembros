@@ -26,8 +26,21 @@ test('validateEnv rejects missing or weak production secrets and missing Supabas
     const cfg = validateEnv({ forceReload: true });
     assert.equal(cfg.lowStockThreshold, 5);
     assert.deepEqual(cfg.allowedOrigins, ['https://chembrospharma.com']);
+    assert.equal(cfg.adminUrl, '');
     assert.equal(cfg.supabaseUrl, 'https://example.supabase.co');
     assert.equal(cfg.supabaseSecretKey, 'sb_secret_test_key');
+
+    process.env.ADMIN_URL = 'https://admin.chembrospharma.com/';
+    process.env.COOKIE_DOMAIN = '.chembrospharma.com';
+    const multiCfg = validateEnv({ forceReload: true });
+    assert.deepEqual(multiCfg.allowedOrigins, [
+      'https://chembrospharma.com',
+      'https://admin.chembrospharma.com'
+    ]);
+    assert.equal(multiCfg.adminUrl, 'https://admin.chembrospharma.com');
+    assert.equal(multiCfg.cookieDomain, '.chembrospharma.com');
+    delete process.env.ADMIN_URL;
+    delete process.env.COOKIE_DOMAIN;
 
     delete process.env.SUPABASE_URL;
     assert.throws(() => validateEnv({ forceReload: true }), /SUPABASE_URL is required/);
@@ -241,7 +254,8 @@ test('Static client siteContent & DEMO_PRODUCTS are intact and safeHref blocks j
   assert.equal(normalizeApiBaseUrl('https://backend.example.com/api/'), 'https://backend.example.com/api');
   assert.equal(normalizeApiBaseUrl('https://backend.example.com/api/api'), 'https://backend.example.com/api');
   assert.equal(resolveAssetUrl('/uploads/products/images/a.jpg'), '/uploads/products/images/a.jpg');
-  assert.equal(resolveAssetUrl('/images/demo 1.jpg'), '/images/demo 1.jpg');
+  assert.equal(resolveAssetUrl('/images/demo 1.webp'), '/images/demo 1.webp');
+  assert.equal(resolveAssetUrl('/images/demo 1.jpg'), '/images/demo 1.webp');
   assert.equal(resolveAssetUrl('/api/products/slug/x/pdf'), '/api/products/slug/x/pdf');
   assert.equal(resolveAssetUrl('https://cdn.example.com/img.jpg'), 'https://cdn.example.com/img.jpg');
 });

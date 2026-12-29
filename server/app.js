@@ -114,7 +114,7 @@ export const createApp = () => {
   });
 
   app.get('/sitemap.xml', async (req, res) => {
-    const siteBase = String(process.env.PUBLIC_SITE_URL || env.allowedOrigins[0] || 'https://chembrospharma.com')
+    const siteBase = String(process.env.PUBLIC_SITE_URL || env.clientUrl || env.allowedOrigins[0] || 'https://chembrospharma.com')
       .trim()
       .replace(/\/+$/, '');
     const staticPaths = [
@@ -179,9 +179,9 @@ export const createApp = () => {
   app.use('/api/inquiries', inquiryRoutes);
   app.use('/api/admin/inquiries', adminInquiryRoutes);
 
-  // Serve compiled SPA in production
+  // Optional legacy SPA serving when explicitly requested via SERVE_CLIENT_DIST=true
   const indexHtmlPath = path.join(clientDistDir, 'index.html');
-  if (fs.existsSync(indexHtmlPath) && (env.isProd || process.env.SERVE_CLIENT_DIST === 'true')) {
+  if (process.env.SERVE_CLIENT_DIST === 'true' && fs.existsSync(indexHtmlPath)) {
     app.use(
       express.static(clientDistDir, {
         index: false,

@@ -77,7 +77,10 @@ const DivisionPage = ({ divisionKey }) => {
               <img
                 src={resolveAssetUrl(division.image)}
                 alt={trans.title}
+                width={division.imageWidth}
+                height={division.imageHeight}
                 loading="lazy"
+                decoding="async"
                 className="h-64 w-full rounded object-cover sm:h-80"
               />
             </div>

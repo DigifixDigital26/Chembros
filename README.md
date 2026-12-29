@@ -1,98 +1,166 @@
 # Chembros Pharma — Pharmaceutical Research & Custom Synthesis Platform
 
-A full-stack MERN corporate website with a lightweight, simplified Express + Mongoose + MongoDB Atlas backend for product management and customer enquiry management, while preserving the complete multilingual frontend (`en`, `fr`, `zh`).
+A full-stack platform separated into three independent, individually deployable applications backed by Supabase PostgreSQL:
 
-## Architecture Overview
-
-- **Frontend (`client/`)**: React 18, Vite, Tailwind CSS, React Router DOM, Axios, Lucide React, `i18next` / `react-i18next`.
-- **Backend (`server/`)**: Node.js, Express.js, MongoDB Atlas & Mongoose (`sanitizeFilter`), HttpOnly Cookie JWT Authentication (with `tokenVersion` revocation + CSRF protection), `bcrypt`, `multer` (local disk & private inquiry attachment storage), `express-validator`, Helmet, CORS, and Rate Limiting.
-
-### Backend Responsibilities
-1. **Product Management (`/api/products`, `/api/categories`, `/api/admin/products`, `/api/admin/categories`, `/api/admin/inventory`)**:
-   - Fetch active products and categories from MongoDB for the public storefront (falls back to 4 read-only frontend demo items when the catalog is empty).
-   - Admin CRUD for products (create, edit, update stock quantity, delete) and categories.
-   - Automatic stock status calculation using configurable `LOW_STOCK_THRESHOLD` (and per-product `minStockLevel`):
-     - **In Stock**: `quantity > threshold`
-     - **Low Stock**: `0 < quantity <= threshold`
-     - **Out of Stock**: `quantity === 0`
-   - Real-time admin dashboard overview statistics dynamically computed from MongoDB (`totalProducts`, `inStockProducts`, `lowStockProducts`, `outOfStockProducts`, `totalInquiries`).
-2. **Enquiry Management (`/api/inquiries`, `/api/admin/inquiries`)**:
-   - Receive Contact Us and Request a Quote submissions from the website (with optional private file attachment).
-   - Store enquiries in MongoDB.
-   - Allow authenticated admins to list, view full details, download private attachments, and delete enquiries.
+- **`client/`** — Public corporate website & product catalog (`www.yourdomain.com`), built with React 18, Vite, Tailwind CSS, React Router, Axios, and `i18next` (`en`, `fr`, `zh`). Does **not** expose or bundle any `/admin` routes.
+- **`admin/`** — Independent Admin Portal (`admin.yourdomain.com`), built with React 18, Vite, Tailwind CSS, React Router, and Axios. Preserves 2-step OTP login, Forgot/Reset Password, Dashboard, Product Management, Category Management, Inventory Management, and Inquiry Management.
+- **`server/`** — Independent Node.js & Express API server (`api.yourdomain.com`) using Supabase PostgreSQL, HttpOnly Cookie JWT authentication (`tokenVersion` revocation), double-submit + Origin/Referer CSRF protection, Resend transactional emails, Multer uploads, PDF datasheet generation, Helmet, CORS, and Rate Limiting.
 
 ---
 
-## MongoDB Atlas Setup Instructions
+## Project Structure
 
-1. Create a free or dedicated cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Under **Database Access**, create a database user with read/write permissions and save the username and password.
-3. Under **Network Access**, add your server IP (or `0.0.0.0/0` for development/cloud hosting).
-4. Click **Connect -> Drivers**, copy your connection string, and replace `<username>`, `<password>`, and the database name (e.g., `chembros_pharma`):
-   ```text
-   mongodb+srv://<username>:<password>@<cluster>.mongodb.net/chembros_pharma?retryWrites=true&w=majority
-   ```
-5. Put this connection string in `server/.env` under `MONGO_URI`.
+```text
+Chembros/
+├── client/                  # Public website (www.yourdomain.com)
+│   ├── public/
+│   │   ├── images/          # Optimized WebP website assets + SVG brand logos
+│   │   ├── favicon.svg
+│   │   ├── robots.txt
+│   │   └── sitemap.xml
+│   ├── src/
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── admin/                   # Admin portal (admin.yourdomain.com)
+│   ├── public/
+│   │   ├── images/          # SVG brand logos
+│   │   ├── favicon.svg
+│   │   └── robots.txt       # Disallow: /
+│   ├── src/
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/                  # Express API server (api.yourdomain.com)
+│   ├── assets/              # Self-contained SVG logo for PDF generation
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── repositories/
+│   ├── routes/
+│   ├── scripts/
+│   ├── services/
+│   ├── supabase/
+│   ├── templates/
+│   ├── tests/
+│   ├── utils/
+│   ├── .env.example
+│   ├── app.js
+│   ├── package.json
+│   └── server.js
+│
+├── render.yaml              # Render Blueprint for 3 independent services
+└── README.md
+```
 
 ---
 
-## Running the Project
+## Environment Configuration
 
-### 1. Configure Backend Environment
+Copy the respective `.env.example` to `.env` in each directory and populate real values locally or in your Render service dashboard. **Never commit real `.env` files.**
 
-```bash
-cd server
-cp .env.example .env
-```
+### 1. Server (`server/.env`)
 
-Edit `server/.env`:
-- `MONGO_URI`: Your MongoDB Atlas connection string
-- `PORT`: Backend port (default `5000`)
-- `JWT_SECRET`: Strong random secret (at least 32 characters)
-- `CLIENT_URL`: Allowed frontend origin(s), e.g., `http://localhost:5173`
-- `LOW_STOCK_THRESHOLD`: Default low-stock threshold (default `5`)
-- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`: Initial admin credentials used by `npm run seed`
+- `PORT` — API port (default `5000`)
+- `NODE_ENV` — `development` | `production` | `test`
+- `SUPABASE_URL` — Supabase project URL
+- `SUPABASE_SECRET_KEY` — Supabase service role secret key
+- `JWT_SECRET` — Strong random secret (minimum 32 characters; 64+ recommended in production)
+- `JWT_EXPIRES_IN` — JWT expiration duration (default `1d`)
+- `CLIENT_URL` — Public website origin (dev: `http://localhost:5173`, prod: `https://www.yourdomain.com`)
+- `ADMIN_URL` — Admin portal origin (dev: `http://localhost:5174`, prod: `https://admin.yourdomain.com`)
+- `PUBLIC_SITE_URL` — Canonical public URL for `/sitemap.xml` (prod: `https://www.yourdomain.com`)
+- `COOKIE_DOMAIN` — Optional cookie domain (e.g., `.yourdomain.com` for shared custom subdomains; omit on `*.onrender.com`)
+- `COOKIE_SECURE` — Optional (`true` in HTTPS production; auto-detected via `X-Forwarded-Proto`)
+- `LOW_STOCK_THRESHOLD` — Default low-stock threshold in mg (default `5`)
+- `ADMIN_EMAIL` — Destination email for admin OTP & security alerts
+- `RESEND_API_KEY` — Resend API key
+- `EMAIL_FROM` — Verified Resend sender address
+- `SEED_ADMIN_NAME` / `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` — Initial admin credentials for `npm run seed`
 
-### 2. Install Dependencies & Seed Initial Admin + Categories
+### 2. Client (`client/.env`)
 
-```bash
-cd server
-npm install
-npm run seed
+- `VITE_API_BASE_URL` — Backend API base URL (dev: `http://localhost:5000/api`, prod: `https://api.yourdomain.com/api`)
+- `VITE_PUBLIC_SITE_URL` — Canonical public site URL (dev: `http://localhost:5173`, prod: `https://www.yourdomain.com`)
+- `VITE_WHATSAPP_NUMBER` — Optional WhatsApp support number (digits with country code)
 
-cd ../client
-npm install
-```
+### 3. Admin (`admin/.env`)
 
-`npm run seed` creates only the initial admin user and default product categories (no demo products are inserted into MongoDB).
+- `VITE_API_BASE_URL` — Backend API base URL (dev: `http://localhost:5000/api`, prod: `https://api.yourdomain.com/api`)
+- `VITE_PUBLIC_SITE_URL` — Public client website URL for "View Site" links (dev: `http://localhost:5173`, prod: `https://www.yourdomain.com`)
 
-### 3. Run in Development
+---
 
-Start backend and frontend in two separate terminals:
+## Local Development
 
-```bash
-# Terminal 1 (Backend)
-cd server
-npm run dev
-
-# Terminal 2 (Frontend)
-cd client
-npm run dev
-```
-
-### 4. Production Build & Run
+Install dependencies in all three applications:
 
 ```bash
-cd client
-npm run build
-
-cd ../server
-SERVE_CLIENT_DIST=true npm start
+cd server && npm install
+cd ../client && npm install
+cd ../admin && npm install
 ```
 
-### 5. Run Backend Tests
+Seed initial admin user & default categories (first-time setup):
 
 ```bash
-cd server
-npm test
+cd server && npm run seed
 ```
+
+Run the three services in separate terminals:
+
+```bash
+# Terminal 1 — Backend API (http://localhost:5000)
+cd server && npm run dev
+
+# Terminal 2 — Public Client (http://localhost:5173)
+cd client && npm run dev
+
+# Terminal 3 — Admin Portal (http://localhost:5174)
+cd admin && npm run dev
+```
+
+---
+
+## Production Build & Tests
+
+```bash
+# Backend automated test suite
+cd server && npm test
+
+# Client production build
+cd client && npm run build
+
+# Admin production build
+cd admin && npm run build
+```
+
+---
+
+## Render Deployment (3 Independent Services)
+
+Use the included [`render.yaml`](render.yaml) Blueprint or create three separate Render services pointing to this repository:
+
+1. **Web Service (`server/`)** -> `api.yourdomain.com`
+   - Root Directory: `server`
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+   - Health Check Path: `/api/health`
+   - Configure `CLIENT_URL=https://www.yourdomain.com`, `ADMIN_URL=https://admin.yourdomain.com`, `COOKIE_DOMAIN=.yourdomain.com` (when custom domains are attached), and secrets.
+2. **Static Site (`client/`)** -> `www.yourdomain.com`
+   - Root Directory: `client`
+   - Build Command: `npm install && npm run build`
+   - Publish Directory: `dist`
+   - Rewrite rule: `/*` -> `/index.html`
+   - Set `VITE_API_BASE_URL=https://api.yourdomain.com/api` and `VITE_PUBLIC_SITE_URL=https://www.yourdomain.com`.
+3. **Static Site (`admin/`)** -> `admin.yourdomain.com`
+   - Root Directory: `admin`
+   - Build Command: `npm install && npm run build`
+   - Publish Directory: `dist`
+   - Rewrite rule: `/*` -> `/index.html`
+   - Add header `X-Robots-Tag: noindex, nofollow`
+   - Set `VITE_API_BASE_URL=https://api.yourdomain.com/api` and `VITE_PUBLIC_SITE_URL=https://www.yourdomain.com`.
