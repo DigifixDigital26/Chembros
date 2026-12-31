@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowLeft, Pause, Play } from 'lucide-react';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import { useProductGroups } from '../../hooks/usePublicInfo.js';
 import api from '../../services/api.js';
@@ -40,35 +40,54 @@ const slides = [
 function Hero() {
   const { buildPath } = useLocalizedPath();
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
 
+  // Automatic slider: always enabled.
   useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5500);
+    const timer = setInterval(() => {
+      setIndex((current) => (current + 1) % slides.length);
+    }, 1000);
+
     return () => clearInterval(timer);
-  }, [playing]);
+  }, []);
 
   const [label, title, copy, action, image, path] = slides[index];
+
   return (
     <section className="hero" aria-label="Highlights">
-      <img className="poster" src={'/design/' + image} alt="" />
+      <img
+        key={image}
+        className="poster"
+        src={'/design/' + image}
+        alt=""
+      />
+
       <div className="shade" />
+
       <div className="wrap stack">
         <div className="eyebrow">{label}</div>
+
         <h1>{title}</h1>
+
         <p>{copy}</p>
+
         <div className="row actions">
           <Link className="btn" to={buildPath(path)}>
             <span>{action}</span>
             <ArrowRight size={17} />
           </Link>
+
           <Link className="btn ghost" to={buildPath('/contact')}>
             Contact Us
           </Link>
         </div>
+
         <div className="hero-controls-bar">
           <div className="row controls">
-            <div className="slide-dots" role="tablist" aria-label="Hero slides">
+            <div
+              className="slide-dots"
+              role="tablist"
+              aria-label="Hero slides"
+            >
               {slides.map(([slideLabel], i) => (
                 <button
                   key={slideLabel}
@@ -76,34 +95,37 @@ function Hero() {
                   role="tab"
                   aria-selected={i === index}
                   aria-label={`Slide ${i + 1}: ${slideLabel}`}
-                  className={'slide-dot' + (i === index ? ' active' : '')}
+                  className={
+                    'slide-dot' + (i === index ? ' active' : '')
+                  }
                   onClick={() => setIndex(i)}
                 />
               ))}
             </div>
-            <button
-              type="button"
-              className="play-toggle"
-              aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
-              onClick={() => setPlaying((prev) => !prev)}
-            >
-              {playing ? <Pause size={13} /> : <Play size={13} />}
-            </button>
           </div>
+
           <div className="row controls">
             <button
               type="button"
-              aria-label="Previous"
+              aria-label="Previous slide"
               className="round"
-              onClick={() => setIndex((index + slides.length - 1) % slides.length)}
+              onClick={() =>
+                setIndex(
+                  (current) =>
+                    (current + slides.length - 1) % slides.length
+                )
+              }
             >
               <ArrowLeft size={16} />
             </button>
+
             <button
               type="button"
-              aria-label="Next"
+              aria-label="Next slide"
               className="round"
-              onClick={() => setIndex((index + 1) % slides.length)}
+              onClick={() =>
+                setIndex((current) => (current + 1) % slides.length)
+              }
             >
               <ArrowRight size={16} />
             </button>
@@ -117,21 +139,31 @@ function Hero() {
 function UpdatesCard({ title, feed, kind, emptyLabel }) {
   const { buildPath } = useLocalizedPath();
   const items = Array.isArray(feed.items) ? feed.items.slice(0, 2) : [];
+
   return (
     <article className="cb-update-card">
       <h3>{title}</h3>
+
       {items.length > 0 ? (
         <div className="cb-update-list">
           {items.map((item) => (
-            <Link key={item.id || item.slug} className="cb-update-item" to={buildPath('/' + kind + '/' + item.slug)}>
+            <Link
+              key={item.id || item.slug}
+              className="cb-update-item"
+              to={buildPath('/' + kind + '/' + item.slug)}
+            >
               {item.title}
+
               {item.summary && <span>{item.summary}</span>}
             </Link>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-[#4a5565]">{!feed.path && !feed.error ? 'Loading…' : emptyLabel}</p>
+        <p className="text-sm text-[#4a5565]">
+          {!feed.path && !feed.error ? 'Loading…' : emptyLabel}
+        </p>
       )}
+
       <Link className="cb-update-all" to={buildPath('/' + kind)}>
         <span>View All · {title}</span>
         <ArrowRight size={14} />
@@ -143,17 +175,27 @@ function UpdatesCard({ title, feed, kind, emptyLabel }) {
 export default function HomePage() {
   const { buildPath } = useLocalizedPath();
   const groups = useProductGroups();
+
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState(null);
   const [productsFailed, setProductsFailed] = useState(false);
+
   const navigate = useNavigate();
+
   const news = useNews();
   const events = useEvents();
 
   useEffect(() => {
     const controller = new AbortController();
+
     api
-      .get('/products', { params: { limit: 4, sort: 'newest' }, signal: controller.signal })
+      .get('/products', {
+        params: {
+          limit: 4,
+          sort: 'newest'
+        },
+        signal: controller.signal
+      })
       .then(({ data }) => {
         if (!controller.signal.aborted) {
           setProducts((data.products || []).slice(0, 4));
@@ -166,6 +208,7 @@ export default function HomePage() {
           setProductsFailed(true);
         }
       });
+
     return () => controller.abort();
   }, []);
 
@@ -175,18 +218,25 @@ export default function HomePage() {
         title="Chembros Pharma | Research Chemicals & Custom Synthesis"
         description="Research chemicals and custom synthesis, made to order. Custom synthesis, impurity standards, API intermediates, fluorescent dyes and specialty chemicals."
       />
+
       <div className="design">
         <Hero />
+
         <section className="searchstrip centered">
           <div className="wrap">
             <h2>Find the Right Compound for Your Research</h2>
+
             <CompoundSearch
               value={search}
               onChange={setSearch}
               onSubmit={(e) => {
                 e.preventDefault();
+
                 navigate(
-                  buildPath('/products') + (search.trim() ? '?search=' + encodeURIComponent(search.trim()) : '')
+                  buildPath('/products') +
+                    (search.trim()
+                      ? '?search=' + encodeURIComponent(search.trim())
+                      : '')
                 );
               }}
             />
@@ -196,14 +246,24 @@ export default function HomePage() {
 
       <div className="cb-page">
         <section className="cb-wrap cb-section">
-          <h2 className="cb-center">Explore Our Product Categories</h2>
+          <h2 className="cb-center">
+            Explore Our Product Categories
+          </h2>
+
           <div className="cb-cards">
             {groups.map(({ name, path, description, image }) => (
-              <Link className="cb-card" key={path} to={buildPath(path)}>
+              <Link
+                className="cb-card"
+                key={path}
+                to={buildPath(path)}
+              >
                 <img src={image} alt="" />
+
                 <div className="cb-card-copy">
                   <h3>{name}</h3>
+
                   <p>{description}</p>
+
                   <span>
                     Explore Products <ArrowRight size={14} />
                   </span>
@@ -216,19 +276,33 @@ export default function HomePage() {
         <section className="cb-wrap cb-section cb-rule-top">
           <div className="cb-compounds cb-compounds-center">
             <h2>Explore Our Research Compounds</h2>
-            <Link className="cb-outline-dark" to={buildPath('/products')}>
+
+            <Link
+              className="cb-outline-dark"
+              to={buildPath('/products')}
+            >
               View All Products
             </Link>
           </div>
+
           <div className="design">
             {productsFailed ? (
-              <p role="alert">Unable to load compounds right now. Please try again shortly.</p>
+              <p role="alert">
+                Unable to load compounds right now. Please try again shortly.
+              </p>
             ) : !products?.length ? (
-              <p role="status">{products ? 'No research compounds available.' : 'Loading compounds…'}</p>
+              <p role="status">
+                {products
+                  ? 'No research compounds available.'
+                  : 'Loading compounds…'}
+              </p>
             ) : (
               <div className="products grid four">
                 {products.map((item) => (
-                  <Compound key={item._id || item.slug} product={item} />
+                  <Compound
+                    key={item._id || item.slug}
+                    product={item}
+                  />
                 ))}
               </div>
             )}
@@ -238,29 +312,47 @@ export default function HomePage() {
         <section className="cb-wrap cb-section cb-split cb-rule-top">
           <div className="cb-copy">
             <h2>About Chembros Pharma</h2>
+
             <p>
-              Chembros Pharma supplies specialised chemicals for pharmaceutical research and scientific development.
+              Chembros Pharma supplies specialised chemicals for
+              pharmaceutical research and scientific development.
             </p>
+
             <p>
-              Our portfolio includes drug-related research compounds, fluorescent dyes and dye–drug conjugates. We also
+              Our portfolio includes drug-related research compounds,
+              fluorescent dyes and dye–drug conjugates. We also
               work with clients on custom synthesis and formulation projects.
             </p>
+
             <Link className="cb-button" to={buildPath('/about')}>
               <span>About Us</span>
               <ArrowRight size={16} />
             </Link>
           </div>
-          <img className="cb-photo" src="/images/desk 2.webp" alt="Rotary evaporator in the Chembros laboratory" />
+
+          <img
+            className="cb-photo"
+            src="/images/desk 2.webp"
+            alt="Rotary evaporator in the Chembros laboratory"
+          />
         </section>
 
         <FormulationSummary overview />
+
         <ResearchSection overview />
 
         <section className="cb-wrap cb-section cb-rule-top">
           <h2>Quality &amp; Technical Documentation</h2>
+
           <div className="cb-doc-box">
-            <Link className="cb-doc-link" to={buildPath('/contact?subject=Technical')}>
-              <span>Ask about documentation for a specific product</span>
+            <Link
+              className="cb-doc-link"
+              to={buildPath('/contact?subject=Technical')}
+            >
+              <span>
+                Ask about documentation for a specific product
+              </span>
+
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -268,9 +360,21 @@ export default function HomePage() {
 
         <section className="cb-wrap cb-section cb-rule-top">
           <h2>News, Events &amp; Updates</h2>
+
           <div className="cb-updates-grid">
-            <UpdatesCard title="Events" feed={events} kind="events" emptyLabel="Updates unavailable" />
-            <UpdatesCard title="News" feed={news} kind="news" emptyLabel="Updates unavailable" />
+            <UpdatesCard
+              title="Events"
+              feed={events}
+              kind="events"
+              emptyLabel="Updates unavailable"
+            />
+
+            <UpdatesCard
+              title="News"
+              feed={news}
+              kind="news"
+              emptyLabel="Updates unavailable"
+            />
           </div>
         </section>
 
