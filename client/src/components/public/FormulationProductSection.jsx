@@ -553,7 +553,6 @@ export function FormulationSummary({overview=false}){
     <h2>{heading} Division</h2>
     <p>{introParagraphs[0]}</p>
     <p>{introParagraphs[1]}</p>
-    <p>Our services cover the complete product development process, from concept formulation and ingredient selection to sample development, testing and formulation refinement.</p>
     {overview && <Action to="/formulation-product-development">Explore Our Services</Action>}
    </div>
    <ul className="cb-list">{capabilities.map(text=><li key={text}><Check size={18}/>{text}</li>)}</ul>

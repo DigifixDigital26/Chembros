@@ -13,13 +13,13 @@
 
 .cb-foot-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr 1.02fr 1.05fr 1.1fr;
-  gap: 26px;
+  grid-template-columns: 1.4fr 0.8fr 1fr;
+  gap: 40px;
   padding: 50px 0 46px;
 }
 
 .cb-foot-grid p {
-  max-width: 260px;
+  max-width: 320px;
   color: #4a5565;
   line-height: 24px;
   margin-top: 14px;
@@ -27,9 +27,9 @@
 
 .cb-foot-grid :is(nav, address) {
   display: flex;
-  align-items: flex-start;
   flex-direction: column;
-  gap: 9.5px;
+  align-items: flex-start;
+  gap: 10px;
   font-style: normal;
 }
 
@@ -68,22 +68,10 @@
   margin-right: auto;
 }
 
-@media (max-width: 1439px) {
-  .cb-legal {
-    padding-right: 76px;
-  }
-}
-
-@media (max-width: 1199px) {
-  .cb-foot-grid {
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: 40px;
-  }
-}
-
 @media (max-width: 850px) {
   .cb-foot-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
   }
 }
 
@@ -94,24 +82,16 @@
 
   .cb-foot-grid {
     grid-template-columns: 1fr;
-    padding-bottom: 36px;
-  }
-
-  .cb-foot-grid > div {
-    margin-bottom: 10px;
+    gap: 28px;
+    padding: 36px 0;
   }
 
   .cb-foot-grid img {
     width: 208px;
   }
 
-  .cb-foot-grid p {
-    max-width: 320px;
-  }
-
   .cb-legal {
     gap: 10px 18px;
-    padding-right: 64px;
   }
 
   .cb-legal span {

@@ -251,7 +251,7 @@ export default function HomePage() {
           </h2>
 
           <div className="cb-cards">
-            {groups.map(({ name, path, description, image }) => (
+            {groups.map(({ name, path, image }) => (
               <Link
                 className="cb-card"
                 key={path}
@@ -261,8 +261,6 @@ export default function HomePage() {
 
                 <div className="cb-card-copy">
                   <h3>{name}</h3>
-
-                  <p>{description}</p>
 
                   <span>
                     Explore Products <ArrowRight size={14} />
