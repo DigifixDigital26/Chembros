@@ -5,6 +5,8 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import { getLocalizedText } from '../../utils/formatters.js';
 import { LEGAL_FALLBACKS } from '../../data/legalFallbacks.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
+import { Crumb } from '../../components/public/Overview.jsx';
+import '../../components/public/CompanyPages.css';
 
 const TermsPage = () => {
   const { t } = useTranslation();
@@ -17,28 +19,40 @@ const TermsPage = () => {
     getLocalizedText(LEGAL_FALLBACKS.terms, currentLang)
   );
 
+  const sections = body.split(/\n\s*\n/).map((part) => {
+    const [heading, ...lines] = part.split('\n');
+    return { heading: heading.trim(), content: lines.join('\n').trim() };
+  });
+
   return (
-    <>
-      <SeoHead title={t('pages.terms.bannerTitle')} description={t('pages.terms.bannerSubtitle')} />
+    <div className="cb-page">
+      <SeoHead
+        title={t('pages.terms.bannerTitle', { defaultValue: 'Terms and Conditions | Chembros Pharma' })}
+        description={t('pages.terms.bannerSubtitle', {
+          defaultValue: 'Website usage terms, product reference information, and research-use conditions.'
+        })}
+      />
+      <div className="design">
+        <Crumb label="Terms and Conditions" />
+      </div>
+      <section className="cb-wrap cb-section" style={{ paddingTop: '20px' }}>
+        <h1>{t('pages.terms.bannerTitle', { defaultValue: 'Terms and Conditions' })}</h1>
+        <p className="mt-2 text-sm text-[#4a5565]">
+          {t('pages.terms.bannerSubtitle', {
+            defaultValue: 'Website usage terms, product reference information, and research-use conditions.'
+          })}
+        </p>
 
-      <section className="bg-[#1F2430] py-12 text-white">
-        <div className="container-corporate">
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{t('pages.terms.bannerTitle')}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#D5DAE3]">{t('pages.terms.bannerSubtitle')}</p>
+        <div className="cb-legal-card">
+          {sections.map((sec) => (
+            <section key={sec.heading} className="cb-legal-section">
+              <h2>{sec.heading}</h2>
+              <p>{sec.content}</p>
+            </section>
+          ))}
         </div>
       </section>
-
-      <section className="bg-[#F4F5F7] py-14">
-        <div className="container-corporate max-w-4xl">
-          <div className="card-corporate p-6 sm:p-8">
-            <h2 className="section-heading-bar font-display text-xl font-bold text-[#1F2430]">
-              {t('pages.terms.bannerTitle')}
-            </h2>
-            <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-[#1F2430] sm:text-base">{body}</p>
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 };
 

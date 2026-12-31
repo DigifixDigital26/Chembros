@@ -39,7 +39,7 @@ const toDbUpdates = (updates = {}) => {
   return mapped;
 };
 
-export const hashAdminPassword = async (plainPassword) => {
+const hashAdminPassword = async (plainPassword) => {
   if (typeof plainPassword !== 'string' || plainPassword.length < 10) {
     throw new Error('Password must be at least 10 characters long.');
   }

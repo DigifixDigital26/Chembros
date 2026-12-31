@@ -1,3 +1,4 @@
+import Overview, { Row } from '../../components/public/Overview.jsx';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -255,7 +256,8 @@ const AcademicProgramPage = () => {
       payload.append('subject', formState.programInterest);
       payload.append(
         'message',
-        formState.message.trim() || `Academic program verification request for ${formState.institution.trim() || formState.email.trim()}.`
+        formState.message.trim() ||
+          `Academic program verification request for ${formState.institution.trim() || formState.email.trim()}.`
       );
       payload.append('privacyConsent', 'true');
       payload.append('consent', 'true');
@@ -295,52 +297,39 @@ const AcademicProgramPage = () => {
         description="Research chemicals for students and university labs. Verified academic accounts get student pricing and research guidance."
       />
 
-      {/* Hero Section */}
-      <section className="bg-[#1B2A41] py-14 text-white">
-        <div className="container-corporate">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#D5DAE3]">
-            FOR UNIVERSITIES
-          </p>
-          <h1 className="mt-3 max-w-3xl font-display text-3xl font-bold italic text-white sm:text-4xl">
-            Research chemicals for students and university labs
-          </h1>
-          <div className="mt-4 h-[2px] w-16 bg-[#C62828]" aria-hidden="true" />
-          <p className="mt-4 max-w-2xl text-sm text-[#D5DAE3] sm:text-base">
-            Verified academic accounts get student pricing and research guidance.
-          </p>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => verificationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="inline-flex min-h-[44px] items-center justify-center rounded bg-white px-6 py-2.5 text-sm font-semibold text-[#1B2A41] transition-colors hover:bg-[#F1F4F8]"
-            >
-              Verify Academic Email
-            </button>
-            <button
-              type="button"
-              onClick={() => guidanceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="inline-flex min-h-[44px] items-center justify-center rounded border border-white/60 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
-            >
-              See Guidance
-            </button>
-          </div>
-        </div>
-      </section>
-
+      <Overview
+        label="Academic programme"
+        crumb="Academic programme"
+        title="Research samples for university laboratories"
+        summary="Students, researchers and faculty can ask about research samples, available pack sizes and academic pricing."
+        action="Ask about a sample"
+        to="/contact"
+        photo="lab"
+        heading="Academic enquiries"
+      >
+        <button className="listline" onClick={() => verificationRef.current?.scrollIntoView()}>
+          Verify academic email →
+        </button>
+        <Row to="/contact">Group enquiries</Row>
+        <button className="listline" onClick={() => guidanceRef.current?.scrollIntoView()}>
+          Training and project guidance →
+        </button>
+      </Overview>
       {/* Three Academic Benefit Cards */}
       <section className="bg-white py-12">
         <div className="container-corporate grid gap-6 md:grid-cols-3">
           <div className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-6">
             <h2 className="font-display text-base font-bold text-[#1B2A41]">Student Pricing</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4A5565]">
-              Academic pricing is available for verified university accounts and research groups. Custom synthesis is quoted separately.
+              Academic pricing is available for verified university accounts and research groups. Custom synthesis
+              is quoted separately.
             </p>
           </div>
           <div className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-6">
             <h2 className="font-display text-base font-bold text-[#1B2A41]">Small Packs</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4A5565]">
-              Milligram research pack sizes suited for thesis work, method development and university course laboratories.
+              Milligram research pack sizes suited for thesis work, method development and university course
+              laboratories.
             </p>
           </div>
           <div className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-6">
@@ -353,12 +342,10 @@ const AcademicProgramPage = () => {
       </section>
 
       {/* Research Guidance & Training */}
-      <section ref={guidanceRef} className="border-y border-[#D4DBE4] bg-[#F1F4F8] py-12">
+      <section ref={guidanceRef} className="scroll-mt-24 border-y border-[#D4DBE4] bg-[#F1F4F8] py-12">
         <div className="container-corporate">
           <div className="mb-6">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41]">
-              Research Guidance &amp; Training
-            </h2>
+            <h2 className="font-display text-2xl font-bold text-[#1B2A41]">Research Guidance &amp; Training</h2>
             <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
           </div>
 
@@ -403,7 +390,7 @@ const AcademicProgramPage = () => {
       </section>
 
       {/* Academic Verification Form */}
-      <section ref={verificationRef} className="bg-white py-12">
+      <section ref={verificationRef} className="scroll-mt-24 bg-white py-12">
         <div className="container-corporate max-w-3xl">
           <div className="rounded border border-[#D4DBE4] bg-white p-6 shadow-subtle sm:p-8">
             <h2 className="font-display text-xl font-bold text-[#1B2A41]">Academic Verification</h2>
@@ -421,7 +408,9 @@ const AcademicProgramPage = () => {
                       : 'border-red-300 bg-red-50 text-red-800'
                   }`}
                 >
-                  {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />}
+                  {feedback.type === 'success' && (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  )}
                   <span>{feedback.text}</span>
                 </div>
               )}
@@ -471,7 +460,9 @@ const AcademicProgramPage = () => {
                   >
                     <option value="Academic Account Verification">Academic Account Verification</option>
                     <option value="Research Guidance: Synthetic Scheme Design">Synthetic Scheme Design</option>
-                    <option value="Research Guidance: New Chemical Entity Synthesis">New Chemical Entity Synthesis</option>
+                    <option value="Research Guidance: New Chemical Entity Synthesis">
+                      New Chemical Entity Synthesis
+                    </option>
                     <option value="Research Guidance: Characterization Guidance">Characterization Guidance</option>
                   </select>
                 </div>

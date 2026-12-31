@@ -2,6 +2,8 @@ import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
+  CalendarDays,
+  Newspaper,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
@@ -19,6 +21,8 @@ const NAV_ITEMS = [
     matchPaths: ['/products', '/categories']
   },
   { to: '/inventory', label: 'Stock Overview', icon: Boxes },
+  { to: '/events', label: 'Events', icon: CalendarDays },
+  { to: '/news', label: 'News', icon: Newspaper },
   { to: '/inquiries', label: 'Inquiry Management', icon: MessageSquareText }
 ];
 

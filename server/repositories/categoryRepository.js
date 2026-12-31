@@ -1,7 +1,7 @@
 import { getSupabase } from '../config/db.js';
 import { mapSupabaseError } from '../utils/validators.js';
 
-export const normalizeCategory = (row) => {
+const normalizeCategory = (row) => {
   if (!row) return null;
   return {
     id: row.id,

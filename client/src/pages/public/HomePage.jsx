@@ -1,183 +1,173 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import {
-  ArrowRight,
-  Atom,
-  Building2,
-  ClipboardCheck,
-  FileCheck2,
-  FlaskConical,
-  GraduationCap,
-  Handshake,
-  Layers,
-  Microscope,
-  PackageSearch,
-  Search,
-  ShieldCheck,
-  Sparkles
-} from 'lucide-react';
-import api from '../../services/api.js';
-import { useSite } from '../../context/SiteContext.jsx';
+import { ArrowRight, ArrowLeft, Pause, Play } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
-import { getLocalizedValue, resolveAssetUrl } from '../../utils/formatters.js';
+import { useProductGroups } from '../../hooks/usePublicInfo.js';
+import api from '../../services/api.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
-import ProductCard from '../../components/public/ProductCard.jsx';
-import CtaBanner from '../../components/public/CtaBanner.jsx';
-import FormulationProductSection from '../../components/public/FormulationProductSection.jsx';
+import Compound, { CompoundSearch } from '../../components/public/Compound.jsx';
+import { ResearchSection, Solution } from '../../components/public/CompanySections.jsx';
+import { FormulationSummary } from '../../components/public/FormulationProductSection.jsx';
+import { useNews, useEvents } from '../../components/public/Publications.jsx';
 
-const INDUSTRIES = [
-  {
-    title: 'Pharmaceutical & Biotechnology R&D',
-    description: 'Supporting drug discovery and process research with custom intermediates and reference compounds.',
-    image: '/images/synthesis-lab.webp',
-    imageWidth: 864,
-    imageHeight: 1152,
-    icon: Building2,
-    link: '/divisions/api-intermediates'
-  },
-  {
-    title: 'Medicinal Chemistry Teams',
-    description: 'Focused heterocyclic scaffolds, building blocks and non-commercial molecules for analog synthesis.',
-    image: '/images/medchem-lab.webp',
-    imageWidth: 864,
-    imageHeight: 1152,
-    icon: FlaskConical,
-    link: '/divisions/custom-synthesis'
-  },
-  {
-    title: 'Analytical & Quality Control Labs',
-    description: 'Well-characterized process impurities and degradants for HPLC/LC-MS method development and stability work.',
-    image: '/images/standards-lab.webp',
-    imageWidth: 864,
-    imageHeight: 1152,
-    icon: Microscope,
-    link: '/divisions/impurity-synthesis'
-  },
-  {
-    title: 'Academic & Research Institutes',
-    description: 'Small research pack sizes with full CoA, spectra and SDS documentation for university laboratories.',
-    image: '/images/rd-facility.webp',
-    imageWidth: 1152,
-    imageHeight: 864,
-    icon: GraduationCap,
-    link: '/academic-program'
-  }
+const slides = [
+  [
+    'Research Chemicals',
+    'Advancing Research Through Innovative Chemistry',
+    'Discover specialised research compounds and advanced chemical solutions supporting pharmaceutical research and scientific development.',
+    'Explore Products',
+    'research.webp',
+    '/products'
+  ],
+  [
+    'Custom Synthesis',
+    'Need a compound made to your specifications?',
+    'Share your target and the quantity you need. Our chemists will review the project and discuss a delivery date.',
+    'Discuss a Project',
+    'balance.jpg',
+    '/divisions/custom-synthesis'
+  ],
+  [
+    'Product Development',
+    'What should your formulation do?',
+    'Tell us how your product should perform, smell or feel. We’ll help you turn your brief into a formulation.',
+    'Explore Formulations',
+    'chemists.jpg',
+    '/formulation-product-development'
+  ]
 ];
 
-const SERVICES = [
-  {
-    title: 'Custom Synthesis & Contract Research',
-    description: 'Molecules not available commercially, synthesized under strict confidentiality from mg to multigram scale.',
-    icon: FlaskConical,
-    route: '/divisions/custom-synthesis',
-    serviceParam: 'Custom Synthesis & Contract Research'
-  },
-  {
-    title: 'API & Pharmaceutical Intermediates',
-    description: 'R&D quantities of advanced intermediates, key starting materials and heterocyclic building blocks.',
-    icon: Layers,
-    route: '/divisions/api-intermediates',
-    serviceParam: 'API & Pharmaceutical Intermediates'
-  },
-  {
-    title: 'Pharmaceutical Impurity Synthesis',
-    description: 'Characterized process, degradation and related-substance impurities for analytical and stability work.',
-    icon: Microscope,
-    route: '/divisions/impurity-synthesis',
-    serviceParam: 'Pharmaceutical Impurity Synthesis'
-  },
-  {
-    title: 'Fluorescent Dyes & Specialty Fluorophores',
-    description: 'Cyanine, BODIPY and rhodamine dyes engineered for bioimaging, probes and bioconjugation.',
-    icon: Sparkles,
-    route: '/divisions/fluorescent-dyes',
-    serviceParam: 'Fluorescent Dyes & Specialty Fluorophores'
-  },
-  {
-    title: 'Specialty & Fine Chemicals',
-    description: 'Research-scale fine chemicals, functionalized aromatics and niche organic reagents with full data.',
-    icon: Atom,
-    route: '/divisions/specialty-fine-chemicals',
-    serviceParam: 'Specialty & Fine Chemicals'
-  }
-];
-
-const WHY_CHOOSE = [
-  {
-    title: 'Specialized Chemical Expertise',
-    description: 'Experienced organic chemists handling multi-step synthesis, heterocycles and chiral separations.',
-    icon: FlaskConical
-  },
-  {
-    title: 'Research-Focused Solutions',
-    description: 'Custom project scope from milligram reference standards to multi-hundred-gram R&D batches.',
-    icon: Microscope
-  },
-  {
-    title: 'Quality Testing and Documentation',
-    description: 'Every batch is tested in-house by HPLC, LC-MS/HRMS and NMR with CoA, spectra and SDS.',
-    icon: FileCheck2
-  },
-  {
-    title: 'Technical Capabilities',
-    description: 'Equipped with preparative HPLC, automated flash chromatography, chiral SFC and 1–20 L glass reactors.',
-    icon: ClipboardCheck
-  },
-  {
-    title: 'Batch Traceability',
-    description: 'Unique lot numbering, controlled 2–8 °C or −20 °C storage and sealed amber vial packaging.',
-    icon: ShieldCheck
-  },
-  {
-    title: 'Reliable Business Partnerships',
-    description: 'Clear milestone communication, on-time delivery tracking and mutual NDA protection.',
-    icon: Handshake
-  }
-];
-
-const HomePage = () => {
-  const { t } = useTranslation();
-  const { content } = useSite();
-  const { currentLang, buildPath } = useLocalizedPath();
-  const navigate = useNavigate();
-
-  const [heroSearch, setHeroSearch] = useState('');
-  const [latestProducts, setLatestProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(true);
-
-  const hero = content?.hero;
-  const heroImg = resolveAssetUrl(hero?.image?.url || '/images/hero-lab.webp');
-  const heroHeadline = t('hero.headline');
-  const heroTagline = t('hero.tagline');
-  const supportingServicesRaw = t('hero.servicesList', { returnObjects: true });
-  const supportingServices = Array.isArray(supportingServicesRaw) ? supportingServicesRaw : [];
+function Hero() {
+  const { buildPath } = useLocalizedPath();
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    setProductsLoading(true);
+    if (!playing) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5500);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  const [label, title, copy, action, image, path] = slides[index];
+  return (
+    <section className="hero" aria-label="Highlights">
+      <img className="poster" src={'/design/' + image} alt="" />
+      <div className="shade" />
+      <div className="wrap stack">
+        <div className="eyebrow">{label}</div>
+        <h1>{title}</h1>
+        <p>{copy}</p>
+        <div className="row actions">
+          <Link className="btn" to={buildPath(path)}>
+            <span>{action}</span>
+            <ArrowRight size={17} />
+          </Link>
+          <Link className="btn ghost" to={buildPath('/contact')}>
+            Contact Us
+          </Link>
+        </div>
+        <div className="hero-controls-bar">
+          <div className="row controls">
+            <div className="slide-dots" role="tablist" aria-label="Hero slides">
+              {slides.map(([slideLabel], i) => (
+                <button
+                  key={slideLabel}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Slide ${i + 1}: ${slideLabel}`}
+                  className={'slide-dot' + (i === index ? ' active' : '')}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="play-toggle"
+              aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
+              onClick={() => setPlaying((prev) => !prev)}
+            >
+              {playing ? <Pause size={13} /> : <Play size={13} />}
+            </button>
+          </div>
+          <div className="row controls">
+            <button
+              type="button"
+              aria-label="Previous"
+              className="round"
+              onClick={() => setIndex((index + slides.length - 1) % slides.length)}
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next"
+              className="round"
+              onClick={() => setIndex((index + 1) % slides.length)}
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function UpdatesCard({ title, feed, kind, emptyLabel }) {
+  const { buildPath } = useLocalizedPath();
+  const items = Array.isArray(feed.items) ? feed.items.slice(0, 2) : [];
+  return (
+    <article className="cb-update-card">
+      <h3>{title}</h3>
+      {items.length > 0 ? (
+        <div className="cb-update-list">
+          {items.map((item) => (
+            <Link key={item.id || item.slug} className="cb-update-item" to={buildPath('/' + kind + '/' + item.slug)}>
+              {item.title}
+              {item.summary && <span>{item.summary}</span>}
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-[#4a5565]">{!feed.path && !feed.error ? 'Loading…' : emptyLabel}</p>
+      )}
+      <Link className="cb-update-all" to={buildPath('/' + kind)}>
+        <span>View All · {title}</span>
+        <ArrowRight size={14} />
+      </Link>
+    </article>
+  );
+}
+
+export default function HomePage() {
+  const { buildPath } = useLocalizedPath();
+  const groups = useProductGroups();
+  const [search, setSearch] = useState('');
+  const [products, setProducts] = useState(null);
+  const [productsFailed, setProductsFailed] = useState(false);
+  const navigate = useNavigate();
+  const news = useNews();
+  const events = useEvents();
+
+  useEffect(() => {
+    const controller = new AbortController();
     api
-      .get('/products', { params: { limit: 3, sort: 'newest' } })
+      .get('/products', { params: { limit: 4, sort: 'newest' }, signal: controller.signal })
       .then(({ data }) => {
-        if (!active) return;
-        setLatestProducts((data.products || []).slice(0, 3));
+        if (!controller.signal.aborted) {
+          setProducts((data.products || []).slice(0, 4));
+          setProductsFailed(false);
+        }
       })
       .catch(() => {
-        if (active) setLatestProducts([]);
-      })
-      .finally(() => {
-        if (active) setProductsLoading(false);
+        if (!controller.signal.aborted) {
+          setProducts([]);
+          setProductsFailed(true);
+        }
       });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, []);
-
-  const handleHeroSearchSubmit = (e) => {
-    e.preventDefault();
-    const q = heroSearch.trim();
-    navigate(q ? `${buildPath('/products')}?search=${encodeURIComponent(q)}` : buildPath('/products'));
-  };
 
   return (
     <>
@@ -185,317 +175,107 @@ const HomePage = () => {
         title="Chembros Pharma | Research Chemicals & Custom Synthesis"
         description="Research chemicals and custom synthesis, made to order. Custom synthesis, impurity standards, API intermediates, fluorescent dyes and specialty chemicals."
       />
-
-      {/* 1. ORIGINAL HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-[#E2E5EB] bg-[#1F2430]">
-        <img
-          src={heroImg}
-          alt={heroHeadline}
-          width="1344"
-          height="756"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(31,36,48,0.95) 0%, rgba(31,36,48,0.86) 55%, rgba(31,36,48,0.55) 100%)'
-          }}
-        />
-        <div className="container-corporate relative z-10 py-14 sm:py-20 lg:py-24">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-[#FF6B70]">
-              {heroTagline}
-            </p>
-            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-4xl lg:text-[42px]">
-              {heroHeadline}
-            </h1>
-            <p className="mt-4 text-xs font-medium tracking-wide text-[#E2E5EB] sm:text-sm">
-              {supportingServices.join('  |  ')}
-            </p>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#D5DAE3] sm:text-base">
-              {getLocalizedValue(
-                hero?.translations,
-                currentLang,
-                'description',
-                'Delivering reliable custom synthesis, research-scale API intermediates, pharmaceutical impurities, fluorescent dyes, and specialty chemicals.'
-              )}
-            </p>
-            <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
-              <Link to={buildPath('/request-quote')} className="btn-primary min-h-[44px] w-full px-6 py-3 sm:w-auto">
-                <span>{t('nav.requestQuote')}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to={buildPath('/products')}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded border border-white/60 bg-white/10 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1F2430] sm:w-auto"
-              >
-                {t('home.viewAllProducts')}
-              </Link>
-            </div>
-
-            <form onSubmit={handleHeroSearchSubmit} className="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                value={heroSearch}
-                onChange={(e) => setHeroSearch(e.target.value)}
-                placeholder="Search name, CAS or catalog no."
-                aria-label="Search name, CAS or catalog no."
-                className="min-h-[44px] flex-1 rounded border border-white/25 bg-white/95 px-4 py-2.5 text-sm text-[#1B2A41] placeholder-[#4A5565] focus:border-white focus:bg-white focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded bg-[#1B2A41] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#131F30]"
-              >
-                <Search className="h-4 w-4" />
-                <span>{t('nav.searchButton')}</span>
-              </button>
-            </form>
+      <div className="design">
+        <Hero />
+        <section className="searchstrip centered">
+          <div className="wrap">
+            <h2>Find the Right Compound for Your Research</h2>
+            <CompoundSearch
+              value={search}
+              onChange={setSearch}
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigate(
+                  buildPath('/products') + (search.trim() ? '?search=' + encodeURIComponent(search.trim()) : '')
+                );
+              }}
+            />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* 2. PRODUCTS */}
-      <section className="bg-white py-14">
-        <div className="container-corporate">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#D4DBE4] pb-5 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-                Explore Our Products
-              </h2>
-              <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-              <p className="mt-2.5 text-sm text-[#4A5565] sm:text-base">
-                Discover research chemicals, pharmaceutical intermediates and specialty chemical products.
-              </p>
-            </div>
-            <Link
-              to={buildPath('/products')}
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#1B2A41] hover:underline"
-            >
-              <span>View All Products</span>
-              <ArrowRight className="h-4 w-4" />
+      <div className="cb-page">
+        <section className="cb-wrap cb-section">
+          <h2 className="cb-center">Explore Our Product Categories</h2>
+          <div className="cb-cards">
+            {groups.map(({ name, path, description, image }) => (
+              <Link className="cb-card" key={path} to={buildPath(path)}>
+                <img src={image} alt="" />
+                <div className="cb-card-copy">
+                  <h3>{name}</h3>
+                  <p>{description}</p>
+                  <span>
+                    Explore Products <ArrowRight size={14} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="cb-wrap cb-section cb-rule-top">
+          <div className="cb-compounds cb-compounds-center">
+            <h2>Explore Our Research Compounds</h2>
+            <Link className="cb-outline-dark" to={buildPath('/products')}>
+              View All Products
             </Link>
           </div>
-
-          {productsLoading ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="h-80 animate-pulse rounded border border-[#D4DBE4] bg-[#F1F4F8]" />
-              ))}
-            </div>
-          ) : latestProducts.length > 0 ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {latestProducts.map((product) => (
-                <ProductCard key={product._id || product.id} product={product} />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 rounded border border-[#D4DBE4] bg-[#F1F4F8] p-8 text-center">
-              <PackageSearch className="mx-auto h-8 w-8 text-[#1B2A41]" />
-              <p className="mt-3 font-display text-base font-semibold text-[#1B2A41]">
-                Catalog products are updated regularly
-              </p>
-              <p className="mt-1 text-sm text-[#4A5565]">
-                Looking for a specific CAS number or custom intermediate? Request a quote directly from our synthesis team.
-              </p>
-              <Link to={buildPath('/request-quote')} className="btn-public-navy mt-4">
-                Request a Quote
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 3. ABOUT US */}
-      <section className="border-y border-[#D4DBE4] bg-[#F1F4F8] py-14">
-        <div className="container-corporate grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded border border-[#D4DBE4] bg-white p-2 shadow-subtle">
-              <img
-                src="/images/about-lab.webp"
-                alt="Chembros Pharma R&D synthesis laboratory"
-                width="1280"
-                height="960"
-                loading="lazy"
-                decoding="async"
-                className="h-64 w-full rounded object-cover sm:h-80"
-              />
-            </div>
+          <div className="design">
+            {productsFailed ? (
+              <p role="alert">Unable to load compounds right now. Please try again shortly.</p>
+            ) : !products?.length ? (
+              <p role="status">{products ? 'No research compounds available.' : 'Loading compounds…'}</p>
+            ) : (
+              <div className="products grid four">
+                {products.map((item) => (
+                  <Compound key={item._id || item.slug} product={item} />
+                ))}
+              </div>
+            )}
           </div>
+        </section>
 
-          <div className="space-y-4 lg:col-span-7">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              Custom chemical synthesis for pharmaceutical R&amp;D
-            </h2>
-            <div className="h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#1B2A41] sm:text-base">
-              Research chemicals, API intermediates and custom synthesis for R&amp;D teams worldwide.
+        <section className="cb-wrap cb-section cb-split cb-rule-top">
+          <div className="cb-copy">
+            <h2>About Chembros Pharma</h2>
+            <p>
+              Chembros Pharma supplies specialised chemicals for pharmaceutical research and scientific development.
             </p>
-            <p className="text-sm leading-relaxed text-[#4A5565]">
-              Our chemists specialize in multi-step organic synthesis, heterocyclic chemistry, chiral separation and
-              structure confirmation—delivering compounds from milligram reference standards to multi-hundred-gram
-              batches.
+            <p>
+              Our portfolio includes drug-related research compounds, fluorescent dyes and dye–drug conjugates. We also
+              work with clients on custom synthesis and formulation projects.
             </p>
-            <p className="text-sm leading-relaxed text-[#4A5565]">
-              Laboratories are equipped with preparative HPLC, automated flash chromatography, analytical LC-MS,
-              multinuclear NMR access and 1–20 L glass reactors.
-            </p>
-            <div className="pt-2">
-              <Link to={buildPath('/about')} className="btn-public-navy">
-                <span>Learn More</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            <Link className="cb-button" to={buildPath('/about')}>
+              <span>About Us</span>
+              <ArrowRight size={16} />
+            </Link>
           </div>
-        </div>
-      </section>
+          <img className="cb-photo" src="/images/desk 2.webp" alt="Rotary evaporator in the Chembros laboratory" />
+        </section>
 
-      {/* 4. INDUSTRIES WE SERVE */}
-      <section className="bg-white py-14">
-        <div className="container-corporate">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              Industries We Serve
-            </h2>
-            <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-            <p className="mt-2.5 text-sm text-[#4A5565] sm:text-base">
-              Supporting research, development and specialized chemical requirements through focused chemistry solutions.
-            </p>
+        <FormulationSummary overview />
+        <ResearchSection overview />
+
+        <section className="cb-wrap cb-section cb-rule-top">
+          <h2>Quality &amp; Technical Documentation</h2>
+          <div className="cb-doc-box">
+            <Link className="cb-doc-link" to={buildPath('/contact?subject=Technical')}>
+              <span>Ask about documentation for a specific product</span>
+              <ArrowRight size={15} />
+            </Link>
           </div>
+        </section>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRIES.map((ind) => {
-              const Icon = ind.icon;
-              return (
-                <Link
-                  key={ind.title}
-                  to={buildPath(ind.link)}
-                  className="group flex flex-col overflow-hidden rounded border border-[#D4DBE4] bg-white shadow-subtle transition-shadow hover:shadow-card"
-                >
-                  <div className="h-36 overflow-hidden border-b border-[#D4DBE4] bg-[#F1F4F8]">
-                    <img
-                      src={ind.image}
-                      alt={ind.title}
-                      width={ind.imageWidth}
-                      height={ind.imageHeight}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded bg-[#F1F4F8] text-[#1B2A41]">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="font-display text-sm font-semibold text-[#1B2A41] group-hover:underline">
-                      {ind.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#4A5565]">{ind.description}</p>
-                  </div>
-                </Link>
-              );
-            })}
+        <section className="cb-wrap cb-section cb-rule-top">
+          <h2>News, Events &amp; Updates</h2>
+          <div className="cb-updates-grid">
+            <UpdatesCard title="Events" feed={events} kind="events" emptyLabel="Updates unavailable" />
+            <UpdatesCard title="News" feed={news} kind="news" emptyLabel="Updates unavailable" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 5. OUR SERVICES */}
-      <section className="border-y border-[#D4DBE4] bg-[#F1F4F8] py-14">
-        <div className="container-corporate">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              Our Chemistry Services
-            </h2>
-            <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-            <p className="mt-2.5 text-sm text-[#4A5565] sm:text-base">
-              Specialized chemical solutions for research, development and pharmaceutical applications.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((srv) => {
-              const Icon = srv.icon;
-              return (
-                <article
-                  key={srv.title}
-                  className="flex flex-col rounded border border-[#D4DBE4] bg-white p-5 shadow-subtle transition-shadow hover:shadow-card"
-                >
-                  <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded bg-[#F1F4F8] text-[#1B2A41]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-[#1B2A41]">{srv.title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4A5565]">{srv.description}</p>
-                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#F1F4F8] pt-3 text-xs font-semibold">
-                    <Link
-                      to={buildPath(srv.route)}
-                      className="inline-flex items-center gap-1 text-[#1B2A41] hover:underline"
-                    >
-                      <span>Learn More</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                    <Link
-                      to={`${buildPath('/request-quote')}?service=${encodeURIComponent(srv.serviceParam)}`}
-                      className="text-[#4A5565] hover:text-[#1B2A41] hover:underline"
-                    >
-                      Request a Quote
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Separate Independent Section: Formulation & Product Development */}
-      <FormulationProductSection surfaceOrder="home" />
-
-      {/* 6. WHY CHOOSE CHEMBROS */}
-      <section className="bg-white py-14">
-        <div className="container-corporate">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              Why Choose Chembros?
-            </h2>
-            <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-            <p className="mt-2.5 text-sm text-[#4A5565] sm:text-base">
-              Focused chemical expertise and research-oriented solutions for specialized requirements.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY_CHOOSE.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white text-[#1B2A41] shadow-subtle">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="font-display text-sm font-semibold text-[#1B2A41] sm:text-base">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#4A5565] sm:text-sm">
-                    {item.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. REQUEST A QUOTE (immediately above Footer) */}
-      <CtaBanner />
+        <Solution />
+      </div>
     </>
   );
-};
-
-export default HomePage;
+}

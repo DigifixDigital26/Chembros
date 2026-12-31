@@ -1,6 +1,6 @@
 import { API_BASE_URL, API_ORIGIN } from '../services/api.js';
 
-export const normalizeBrandString = (text) => {
+const normalizeBrandString = (text) => {
   if (typeof text !== 'string') return text;
   return text
     .replace(/CHEMBROS LIFESCIENCES/g, 'CHEMBROS PHARMA')
@@ -107,26 +107,4 @@ export const resolveAssetUrl = (url = '') => {
     return API_ORIGIN ? `${API_ORIGIN}/${normalizedStatic}` : `/${normalizedStatic}`;
   }
   return normalizedStatic;
-};
-
-export const formatDate = (value, lang = 'en') => {
-  if (!value) return '—';
-  const locale = lang === 'zh' ? 'zh-CN' : lang === 'fr' ? 'fr-FR' : 'en-US';
-  return new Date(value).toLocaleDateString(locale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  });
-};
-
-export const formatDateTime = (value, lang = 'en') => {
-  if (!value) return '—';
-  const locale = lang === 'zh' ? 'zh-CN' : lang === 'fr' ? 'fr-FR' : 'en-US';
-  return new Date(value).toLocaleString(locale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
 };

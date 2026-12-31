@@ -20,8 +20,8 @@ const OTP_MAX_ATTEMPTS = 5;
 const RESET_EXPIRY_MINUTES = 15;
 const RESET_EXPIRY_MS = RESET_EXPIRY_MINUTES * 60 * 1000;
 
-export const OTP_CHALLENGE_COOKIE_NAME = 'chembros_otp_challenge';
-export const JWT_OTP_AUDIENCE = 'chembros-pharma-admin-otp';
+const OTP_CHALLENGE_COOKIE_NAME = 'chembros_otp_challenge';
+const JWT_OTP_AUDIENCE = 'chembros-pharma-admin-otp';
 
 const getCookieBaseOptions = (req) => {
   const { isProd, cookieDomain } = getEnvConfig();

@@ -15,6 +15,7 @@ const AdminProductFormPage = lazy(() => import('./pages/admin/AdminProductFormPa
 const AdminInventoryPage = lazy(() => import('./pages/admin/AdminInventoryPage.jsx'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage.jsx'));
 const AdminInquiriesPage = lazy(() => import('./pages/admin/AdminInquiriesPage.jsx'));
+const PublicationsPage = lazy(() => import('./pages/admin/PublicationsPage.jsx'));
 const AdminAccountPage = lazy(() => import('./pages/admin/AdminAccountPage.jsx'));
 
 const LegacyAdminRedirect = () => {
@@ -49,6 +50,8 @@ const App = () => {
                 <Route path="inventory" element={<AdminInventoryPage />} />
                 <Route path="categories" element={<AdminCategoriesPage />} />
                 <Route path="inquiries" element={<AdminInquiriesPage />} />
+                <Route path="events" element={<PublicationsPage key="events" kind="events" />} />
+                <Route path="news" element={<PublicationsPage key="news" kind="news" />} />
                 <Route path="account" element={<AdminAccountPage />} />
               </Route>
             </Route>

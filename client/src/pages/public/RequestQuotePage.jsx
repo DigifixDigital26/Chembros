@@ -1,17 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Lock, Paperclip, Send } from 'lucide-react';
+import { CheckCircle2, Paperclip, Send, ShieldCheck } from 'lucide-react';
 import api from '../../services/api.js';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
+import { useCompanyContact } from '../../hooks/usePublicInfo.js';
 import { getLocalizedValue } from '../../utils/formatters.js';
 import { DIVISIONS } from '../../data/divisionsData.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
-import { DEMO_PRODUCTS } from '../../data/demoProducts.js';
 
 const SERVICE_CATEGORIES = [
   ...DIVISIONS.map((d) => d.serviceCategoryValue),
+  'Research and development',
+  'Formulation and product development',
   'Product Catalogue / Reference Standards'
+];
+
+const QUOTE_TIPS = [
+  'Product name, catalogue SKU, CAS number, or chemical structure',
+  'Target quantity (mg, g, or larger development scale)',
+  'Agreed analytical characterisation and purity requirements',
+  'Required delivery timeline or salt/functional handle details'
 ];
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
@@ -28,11 +37,13 @@ const ALLOWED_EXTENSIONS = [
   '.mol',
   '.sdf'
 ];
-const UUID_OR_INT_REGEX = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[1-9]\d{0,18})$/i;
+const UUID_OR_INT_REGEX =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[1-9]\d{0,18})$/i;
 
 const RequestQuotePage = () => {
   const { t } = useTranslation();
   const { currentLang, buildPath } = useLocalizedPath();
+  const { email: contactEmail } = useCompanyContact();
   const [searchParams] = useSearchParams();
 
   const [catalogProducts, setCatalogProducts] = useState([]);
@@ -50,6 +61,7 @@ const RequestQuotePage = () => {
     requiredQuantity: '',
     targetPurity: '',
     projectRequirements: '',
+    message: '',
     ndaRequested: false,
     privacyConsent: false,
     website: '' // honeypot
@@ -68,11 +80,17 @@ const RequestQuotePage = () => {
 
     api
       .get('/products', { params: { limit: 50, sort: 'name_asc' } })
-      .then(({ data }) => {
-        const dbList = data.products || [];
+      .then(async ({ data }) => {
+        const dbList = [...(data.products || [])];
+        if (productParam && !dbList.some((p) => [p.slug, p.sku, p._id].includes(productParam))) {
+          const detail = await api.get('/products/slug/' + encodeURIComponent(productParam)).catch(() => null);
+          if (detail?.data?.product) dbList.unshift(detail.data.product);
+        }
         setCatalogProducts(dbList);
         if (productParam) {
-          const match = dbList.find((p) => p.slug === productParam || p._id === productParam || p.sku === productParam);
+          const match = dbList.find(
+            (p) => p.slug === productParam || p._id === productParam || p.sku === productParam
+          );
           if (match) {
             const packs = Array.isArray(match.packSizes) ? match.packSizes.filter(Boolean) : [];
             const validPack = packs.includes(packParam) ? packParam : packs[0] || '';
@@ -115,18 +133,12 @@ const RequestQuotePage = () => {
     const lowerName = file.name.toLowerCase();
     const validExt = ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
     if (!validExt) {
-      setFeedback({
-        type: 'error',
-        text: t('forms.validation.fileTypeInvalid')
-      });
+      setFeedback({ type: 'error', text: t('forms.validation.fileTypeInvalid') });
       e.target.value = '';
       return;
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      setFeedback({
-        type: 'error',
-        text: t('forms.validation.fileSizeExceeded')
-      });
+      setFeedback({ type: 'error', text: t('forms.validation.fileSizeExceeded') });
       e.target.value = '';
       return;
     }
@@ -136,25 +148,24 @@ const RequestQuotePage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setFeedback(null);
 
-    if (!formState.serviceCategory) {
-      return setFeedback({ type: 'error', text: t('forms.validation.serviceRequired') });
-    }
     if (!formState.fullName.trim()) {
       return setFeedback({ type: 'error', text: t('forms.validation.fullNameRequired') });
-    }
-    if (!formState.companyName.trim()) {
-      return setFeedback({ type: 'error', text: t('forms.validation.companyRequired') });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formState.email.trim())) {
       return setFeedback({ type: 'error', text: t('forms.validation.emailInvalid') });
     }
-    if (!formState.country.trim()) {
-      return setFeedback({ type: 'error', text: t('forms.validation.countryRequired') });
-    }
-    if (!formState.productName.trim() && !formState.productId) {
-      return setFeedback({ type: 'error', text: t('forms.validation.productRequired') });
+    if (
+      formState.phone.trim() &&
+      (!/^\+?[\d ().-]+$/.test(formState.phone.trim()) ||
+        !/^\d{7,15}$/.test(formState.phone.trim().replace(/\D/g, '')))
+    ) {
+      return setFeedback({
+        type: 'error',
+        text: 'Please enter a valid phone number with 7 to 15 digits.'
+      });
     }
     if (!formState.requiredQuantity.trim()) {
       return setFeedback({ type: 'error', text: t('forms.validation.quantityRequired') });
@@ -163,10 +174,7 @@ const RequestQuotePage = () => {
       return setFeedback({ type: 'error', text: t('forms.validation.requirementsRequired') });
     }
     if (!formState.privacyConsent) {
-      return setFeedback({
-        type: 'error',
-        text: t('forms.validation.privacyRequired')
-      });
+      return setFeedback({ type: 'error', text: t('forms.validation.privacyRequired') });
     }
 
     setSubmitting(true);
@@ -183,11 +191,15 @@ const RequestQuotePage = () => {
       if (formState.productId && !selectedProd?.isDemo && UUID_OR_INT_REGEX.test(String(formState.productId))) {
         payload.append('product', formState.productId);
       }
-      payload.append('productName', formState.productName.trim());
+      payload.append(
+        'productName',
+        formState.productName.trim() || formState.serviceCategory || 'Custom Synthesis Inquiry'
+      );
       payload.append('casNumber', formState.casNumber.trim());
       payload.append('requiredQuantity', formState.requiredQuantity.trim());
       payload.append('targetPurity', formState.targetPurity.trim());
       payload.append('projectRequirements', formState.projectRequirements.trim());
+      payload.append('message', formState.message.trim());
       payload.append('ndaRequested', String(formState.ndaRequested));
       payload.append('privacyConsent', 'true');
       payload.append('website', formState.website);
@@ -212,10 +224,12 @@ const RequestQuotePage = () => {
         requiredQuantity: '',
         targetPurity: '',
         projectRequirements: '',
+        message: '',
         ndaRequested: false,
         privacyConsent: false,
         website: ''
       });
+      setSelectedPackSize('');
       setAttachment(null);
     } catch (err) {
       setFeedback({
@@ -227,359 +241,341 @@ const RequestQuotePage = () => {
     }
   };
 
-  const guidanceItems = t('pages.quote.guidanceItems', { returnObjects: true }) || [];
-
   return (
     <>
-      <SeoHead title={t('pages.quote.bannerTitle')} description={t('pages.quote.bannerSubtitle')} />
+      <SeoHead
+        title="Request a Quote | Chembros Pharma"
+        description="Tell us about the structure, quantity and timeline. A chemist will review it and reply with questions or a proposal."
+      />
 
-      <section className="bg-[#1B2A41] py-12 text-white">
-        <div className="container-corporate">
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{t('pages.quote.bannerTitle')}</h1>
-          <div className="mt-2.5 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-          <p className="mt-2.5 max-w-2xl text-sm text-[#D5DAE3]">{t('pages.quote.bannerSubtitle')}</p>
-        </div>
-      </section>
+      <div className="design forms">
+        <section className="banner">
+          <div className="wrap">
+            <h1>Request a Quote</h1>
+            <p>
+              Tell us about the structure, quantity and timeline. A chemist will review it and reply with questions or a
+              proposal.
+            </p>
+          </div>
+        </section>
+        <section className="light">
+          <div className="wrap section formgrid">
+            <div className="min-w-0">
+              <div className="panel">
+                <h2 className="relative border-b border-[#dae2e9] pb-3.5 text-xl font-bold text-[#14283f] after:absolute after:bottom-[-1px] after:left-0 after:h-[2px] after:w-14 after:bg-[#c71139]">
+                  Quotation &amp; Custom Synthesis Form
+                </h2>
 
-      <section className="bg-[#F1F4F8] py-14">
-        <div className="container-corporate grid gap-8 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-8">
-            <div className="card-corporate p-5 sm:p-8">
-              <h2 className="section-heading-bar mb-6 font-display text-xl font-bold text-[#1F2430]">
-                {t('pages.quote.formTitle')}
-              </h2>
+                <form onSubmit={handleSubmit} className="space-y-4" onInput={() => setFeedback(null)}>
+                  {feedback && (
+                    <div
+                      role={feedback.type === 'error' ? 'alert' : 'status'}
+                      className={`flex items-start gap-2 rounded border px-4 py-3 text-sm ${
+                        feedback.type === 'success'
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                          : 'border-red-300 bg-red-50 text-red-800'
+                      }`}
+                    >
+                      {feedback.type === 'success' && (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      )}
+                      <span>{feedback.text}</span>
+                    </div>
+                  )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {feedback && (
-                  <div
-                    className={`flex items-start gap-2 rounded border px-4 py-3 text-sm ${
-                      feedback.type === 'success'
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                        : 'border-red-300 bg-red-50 text-red-800'
-                    }`}
-                  >
-                    {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />}
-                    <span>{feedback.text}</span>
-                  </div>
-                )}
-
-                {/* Honeypot anti-spam field */}
-                <div className="hidden" aria-hidden="true">
-                  <label htmlFor="quote-website">Website</label>
-                  <input
-                    id="quote-website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={formState.website}
-                    onChange={(e) => setFormState({ ...formState, website: e.target.value })}
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                    {t('forms.serviceDivision')} *
-                  </label>
-                  <select
-                    required
-                    value={formState.serviceCategory}
-                    onChange={(e) => setFormState({ ...formState, serviceCategory: e.target.value })}
-                    className="input-corporate"
-                  >
-                    <option value="">{t('forms.selectServiceDivision')}</option>
-                    {SERVICE_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.fullName')} *
-                    </label>
+                  {/* Honeypot anti-spam field */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="quote-website">Website</label>
                     <input
+                      id="quote-website"
                       type="text"
-                      required
-                      value={formState.fullName}
-                      onChange={(e) => setFormState({ ...formState, fullName: e.target.value })}
-                      className="input-corporate"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formState.website}
+                      onChange={(e) => setFormState({ ...formState, website: e.target.value })}
                     />
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.companyName')} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formState.companyName}
-                      onChange={(e) => setFormState({ ...formState, companyName: e.target.value })}
-                      className="input-corporate"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.businessEmail')} *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="input-corporate"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.country')} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formState.country}
-                      onChange={(e) => setFormState({ ...formState, country: e.target.value })}
-                      className="input-corporate"
-                    />
-                  </div>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.selectProduct')}
-                    </label>
-                    <select value={formState.productId} onChange={handleProductSelect} className="input-corporate">
-                      <option value="">— Custom Synthesis / Unlisted Compound —</option>
-                      {catalogProducts.map((p) => (
-                        <option key={p._id} value={p._id}>
-                          {p.sku} — {getLocalizedValue(p.translations, currentLang, 'name')}
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">Service</label>
+                    <select
+                      value={formState.serviceCategory}
+                      onChange={(e) => setFormState({ ...formState, serviceCategory: e.target.value })}
+                    >
+                      <option value="">Select a service division...</option>
+                      {SERVICE_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
                         </option>
                       ))}
                     </select>
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      CAS Number (Optional)
-                    </label>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">Country</label>
                     <input
                       type="text"
-                      placeholder="e.g., 1234-56-7"
+                      value={formState.country}
+                      onChange={(e) => setFormState({ ...formState, country: e.target.value })}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">CAS</label>
+                    <input
+                      type="text"
                       value={formState.casNumber}
                       onChange={(e) => setFormState({ ...formState, casNumber: e.target.value })}
-                      className="input-corporate"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                    Product Name or Chemical Structure *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter product name, SMILES, IUPAC name, or reference code"
-                    value={formState.productName}
-                    onChange={(e) => setFormState({ ...formState, productName: e.target.value })}
-                    className="input-corporate"
-                  />
-                </div>
-
-                {(() => {
-                  const selectedProd = catalogProducts.find((p) => p._id === formState.productId);
-                  const packs = Array.isArray(selectedProd?.packSizes)
-                    ? selectedProd.packSizes.filter(Boolean)
-                    : [];
-                  if (packs.length === 0) return null;
-                  return (
-                    <div className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-3.5">
-                      <span className="mb-2 block text-xs font-semibold text-[#1B2A41]">
-                        Available Pack Sizes ({selectedProd.sku})
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        {packs.map((pack) => {
-                          const active = selectedPackSize === pack;
-                          return (
-                            <button
-                              key={pack}
-                              type="button"
-                              onClick={() => {
-                                setSelectedPackSize(pack);
-                                setFormState((prev) => ({ ...prev, requiredQuantity: pack }));
-                              }}
-                              aria-pressed={active}
-                              className={`rounded border px-3 py-1 text-xs font-semibold transition-colors ${
-                                active
-                                  ? 'border-[#1B2A41] bg-[#1B2A41] text-white'
-                                  : 'border-[#D4DBE4] bg-white text-[#1B2A41] hover:border-[#1B2A41]'
-                              }`}
-                            >
-                              {pack}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      Quantity *
-                    </label>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">Target purity</label>
                     <input
                       type="text"
-                      required
-                      placeholder={t('forms.quantityPlaceholder')}
-                      value={formState.requiredQuantity}
-                      onChange={(e) => setFormState({ ...formState, requiredQuantity: e.target.value })}
-                      className="input-corporate"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      Target Purity (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g., ≥ 95% or ≥ 98% by HPLC"
                       value={formState.targetPurity}
                       onChange={(e) => setFormState({ ...formState, targetPurity: e.target.value })}
-                      className="input-corporate"
                     />
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                      {t('forms.phone')} (Optional)
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#14283f]">
+                      <input
+                        type="checkbox"
+                        checked={formState.ndaRequested}
+                        onChange={(e) => setFormState({ ...formState, ndaRequested: e.target.checked })}
+                        className="h-4 w-4 accent-[#c71139]"
+                      />
+                      <span>NDA</span>
+                    </label>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formState.fullName}
+                        onChange={(e) => setFormState({ ...formState, fullName: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                        Company / Organisation
+                      </label>
+                      <input
+                        type="text"
+                        value={formState.companyName}
+                        onChange={(e) => setFormState({ ...formState, companyName: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">Business Email *</label>
+                      <input
+                        type="email"
+                        required
+                        value={formState.email}
+                        onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                        Phone Number (Optional)
+                      </label>
+                      <input
+                        type="tel"
+                        value={formState.phone}
+                        onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                        Select a catalogue compound (or specify custom below)
+                      </label>
+                      <select value={formState.productId} onChange={handleProductSelect}>
+                        <option value="">—</option>
+                        {catalogProducts.map((p) => (
+                          <option key={p._id} value={p._id}>
+                            {p.sku} — {getLocalizedValue(p.translations, currentLang, 'name')}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#14283f]">Required Quantity *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g., 25 mg, 1 g, 50 g"
+                        value={formState.requiredQuantity}
+                        onChange={(e) => setFormState({ ...formState, requiredQuantity: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const selectedProd = catalogProducts.find((p) => p._id === formState.productId);
+                    const packs = Array.isArray(selectedProd?.packSizes)
+                      ? selectedProd.packSizes.filter(Boolean)
+                      : [];
+                    if (packs.length === 0) return null;
+                    return (
+                      <div className="rounded border border-[#dae2e9] bg-[#f2f6f9] p-3.5">
+                        <span className="mb-2 block text-xs font-semibold text-[#14283f]">
+                          Available Pack Sizes ({selectedProd.sku})
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {packs.map((pack) => {
+                            const active = selectedPackSize === pack;
+                            return (
+                              <button
+                                key={pack}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedPackSize(pack);
+                                  setFormState((prev) => ({ ...prev, requiredQuantity: pack }));
+                                }}
+                                aria-pressed={active}
+                                className={`chip ${active ? 'active' : ''}`}
+                              >
+                                {pack}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                      Or specify custom structure, CAS number, or service division
                     </label>
                     <input
                       type="text"
-                      value={formState.phone}
-                      onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                      className="input-corporate"
+                      value={formState.productName}
+                      onChange={(e) => setFormState({ ...formState, productName: e.target.value })}
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                    Project Description *
-                  </label>
-                  <textarea
-                    rows="4"
-                    required
-                    placeholder="Describe target specifications, analytical requirements, salt form, or timeline..."
-                    value={formState.projectRequirements}
-                    onChange={(e) => setFormState({ ...formState, projectRequirements: e.target.value })}
-                    className="input-corporate"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
-                    {t('forms.supportingFilesLabel', {
-                      defaultValue: 'Supporting Files (Optional — ChemDraw .cdx/.cdxml, MOL, SDF, PDF, DOC, DOCX, PNG, JPG, WEBP up to 10 MB)'
-                    })}
-                  </label>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="btn-outline cursor-pointer text-xs">
-                      <Paperclip className="h-3.5 w-3.5" />
-                      <span>{t('forms.chooseFile')}</span>
-                      <input
-                        type="file"
-                        className="hidden"
-                        accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.cdx,.cdxml,.mol,.sdf"
-                        onChange={handleFileChange}
-                      />
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                      Project Description / Specifications *
                     </label>
-                    {attachment && (
-                      <span className="min-w-0 break-all text-xs text-[#1F2430]">
-                        {attachment.name}{' '}
-                        <button
-                          type="button"
-                          onClick={() => setAttachment(null)}
-                          className="ml-2 text-[#D7262E] underline"
-                        >
-                          {t('forms.removeFile')}
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 rounded border border-[#E2E5EB] bg-[#F4F5F7] p-4 text-xs text-[#1F2430]">
-                  <label className="flex cursor-pointer items-start gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={formState.ndaRequested}
-                      onChange={(e) => setFormState({ ...formState, ndaRequested: e.target.checked })}
-                      className="mt-0.5 h-4 w-4 rounded border-[#E2E5EB] text-[#D7262E] focus:ring-[#D7262E]"
+                    <textarea
+                      rows="4"
+                      required
+                      value={formState.projectRequirements}
+                      onChange={(e) => setFormState({ ...formState, projectRequirements: e.target.value })}
                     />
-                    <span>
-                      <strong>{t('forms.ndaLabel')}</strong> {t('forms.ndaDesc')}
-                    </span>
-                  </label>
+                  </div>
 
-                  <label className="flex cursor-pointer items-start gap-2.5">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#14283f]">
+                      Additional Notes (e.g., NDA request)
+                    </label>
+                    <textarea
+                      rows="3"
+                      value={formState.message}
+                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#14283f]">
+                      Supporting Files (Optional — Structure PDF, DOCX, PNG/JPG up to 10MB)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#cfd9e3] bg-white px-4 py-2 text-xs font-semibold text-[#14283f] hover:border-[#14283f]">
+                        <Paperclip className="h-3.5 w-3.5" />
+                        <span>Choose File</span>
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.cdx,.cdxml,.mol,.sdf"
+                          onChange={handleFileChange}
+                        />
+                      </label>
+                      {attachment && (
+                        <span className="min-w-0 break-all text-xs text-[#14283f]">
+                          {attachment.name}{' '}
+                          <button
+                            type="button"
+                            onClick={() => setAttachment(null)}
+                            className="ml-2 text-[#c71139] underline"
+                          >
+                            Remove
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1 text-xs text-[#14283f]">
                     <input
+                      id="quote-privacy"
                       type="checkbox"
                       required
                       checked={formState.privacyConsent}
                       onChange={(e) => setFormState({ ...formState, privacyConsent: e.target.checked })}
-                      className="mt-0.5 h-4 w-4 rounded border-[#E2E5EB] text-[#D7262E] focus:ring-[#D7262E]"
+                      className="h-4 w-4 accent-[#c71139]"
                     />
-                    <span>
-                      {t('forms.privacyConsentPrefix')}{' '}
-                      <Link to={buildPath('/privacy-policy')} className="font-semibold text-[#D7262E] underline">
-                        {t('footer.privacyPolicy')}
+                    <label htmlFor="quote-privacy" className="!m-0 cursor-pointer">
+                      <Link to={buildPath('/privacy-policy')} className="underline text-[#14283f]">
+                        Privacy &amp; Confidentiality
                       </Link>
-                      {t('forms.privacyConsentSuffix')} *
-                    </span>
-                  </label>
-                </div>
+                    </label>
+                  </div>
 
-                <button type="submit" disabled={submitting} className="btn-public-navy w-full px-6 py-2.5 sm:w-auto">
-                  <Send className="h-4 w-4" />
-                  <span>{submitting ? t('forms.submitting') : t('forms.submitQuote')}</span>
-                </button>
-              </form>
+                  <button type="submit" disabled={submitting} className="btn px-6 py-2.5">
+                    <Send className="h-4 w-4" />
+                    <span>{submitting ? t('forms.submitting') : 'Submit Quote Request'}</span>
+                  </button>
+                </form>
+              </div>
             </div>
-          </div>
 
-          <aside className="min-w-0 space-y-6 lg:col-span-4">
-            <div className="card-corporate p-6">
-              <h3 className="section-heading-bar font-display text-base font-bold text-[#1F2430]">
-                {t('pages.quote.guidanceTitle')}
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {Array.isArray(guidanceItems) &&
-                  guidanceItems.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#1F2430]">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#D7262E]" />
+            <aside className="min-w-0 space-y-6">
+              <div className="panel">
+                <h3 className="relative border-b border-[#dae2e9] pb-3.5 text-base font-bold text-[#14283f] after:absolute after:bottom-[-1px] after:left-0 after:h-[2px] after:w-14 after:bg-[#c71139]">
+                  What Helps Us Quote Faster
+                </h3>
+                <ul className="space-y-3">
+                  {QUOTE_TIPS.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#51657a]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#c71139]" />
                       <span>{item}</span>
                     </li>
                   ))}
-              </ul>
-            </div>
+                </ul>
+              </div>
 
-            <div className="card-corporate border-l-4 border-l-[#C62828] p-5">
-              <div className="flex items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#1B2A41]" />
-                <div>
-                  <h4 className="font-display text-sm font-bold text-[#1F2430]">{t('pages.quote.confidentialityTitle')}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5B6270]">
-                    {t('pages.quote.confidentialityDesc')}
-                  </p>
+              <div className="panel">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#c71139]" />
+                  <div>
+                    <h4 className="text-sm font-bold text-[#14283f]">Confidentiality &amp; Direct Review</h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#51657a]">
+                      Structures, routes and project specifications are treated in confidence; mutual NDAs are available
+                      on request.
+                    </p>
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="mt-2 inline-block text-xs font-medium text-[#c71139] hover:underline"
+                    >
+                      {contactEmail}
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-          </aside>
-        </div>
-      </section>
+            </aside>
+          </div>
+        </section>
+      </div>
     </>
   );
 };

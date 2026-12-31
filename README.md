@@ -164,3 +164,7 @@ Use the included [`render.yaml`](render.yaml) Blueprint or create three separate
    - Rewrite rule: `/*` -> `/index.html`
    - Add header `X-Robots-Tag: noindex, nofollow`
    - Set `VITE_API_BASE_URL=https://api.yourdomain.com/api` and `VITE_PUBLIC_SITE_URL=https://www.yourdomain.com`.
+
+## News and events
+
+Apply [`server/supabase/migrations/20261231_publications.sql`](server/supabase/migrations/20261231_publications.sql) in Supabase before enabling News and Events publishing, and persist `server/private_uploads/` across deployments so uploaded publication covers and enquiry attachments are retained.

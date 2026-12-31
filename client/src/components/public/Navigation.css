@@ -1,0 +1,320 @@
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 10000;
+  background: white;
+  border-bottom: 1px solid #dae2e9;
+  color: #14283f;
+}
+.site-head .top-utility {
+  background: #13283f;
+  color: #e6edf5;
+  font: 12px/1.4 ChembrosInter, Arial, sans-serif;
+}
+.site-head .utility-inner {
+  width: min(90%, 1280px);
+  margin: auto;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-head .utility-contact {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+.site-head .utility-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e6edf5;
+  white-space: nowrap;
+}
+.site-head .utility-contact a.utility-phone {
+  display: none;
+}
+@media (min-width: 640px) {
+  .site-head .utility-contact a.utility-phone {
+    display: inline-flex;
+  }
+}
+.site-head .utility-contact a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+.site-head .utility-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e6edf5;
+  padding: 4px 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.site-head .utility-lang-btn:hover {
+  color: #ffffff;
+}
+.site-head .utility-lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10020;
+  min-width: 132px;
+  background: #ffffff;
+  color: #14283f;
+  border: 1px solid #dae2e9;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px #14283f22;
+  padding: 4px 0;
+}
+.site-head .utility-lang-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: #14283f;
+}
+.site-head .utility-lang-menu button:hover,
+.site-head .utility-lang-menu button.active {
+  background: #f2f6f9;
+  color: #c71139;
+  font-weight: 600;
+}
+.site-head :focus-visible {
+  outline: 2px solid #2788ca;
+  outline-offset: 2px;
+}
+.site-head .topline,
+.site-head .nav-list,
+.site-head .actions {
+  display: flex;
+  align-items: center;
+}
+.site-head .topline,
+.site-head .phone-menu {
+  width: min(90%, 1280px);
+  margin: auto;
+  font:
+    15px/1.55 ChembrosInter,
+    Arial,
+    sans-serif;
+}
+.site-head .topline {
+  height: 76px;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-head .brand {
+  width: 224px;
+  height: auto;
+}
+.site-head .nav-list {
+  gap: 26px;
+}
+.site-head .trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 76px;
+  white-space: nowrap;
+  font:
+    550 14px ChembrosInter,
+    Arial,
+    sans-serif;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.site-head .trigger:hover,
+.site-head .trigger[aria-expanded='true'],
+.site-head .trigger.current {
+  color: #c71139;
+}
+.site-head .trigger.current {
+  border-color: #c71139;
+  font-weight: 700;
+}
+.site-head .nav-list > li > div {
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+}
+.site-head .products-slot {
+  font-family: Inter, Arial, sans-serif;
+}
+.site-head .service-links {
+  background: white;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.site-head .nav-list .service-links {
+  position: absolute;
+  top: 100%;
+  width: 340px;
+  border: 1px solid #dae2e9;
+  border-radius: 0 0 9px 9px;
+  box-shadow: 0 12px 24px #14283f18;
+  z-index: 40;
+}
+.site-head .nav-list .news-links {
+  width: 190px;
+}
+.site-head .service-links a {
+  display: block;
+  padding: 12px 16px;
+}
+.site-head .nav-list .service-links:not(.news-links) a:first-child {
+  font-weight: 700;
+  border-bottom: 1px solid #dae2e9;
+}
+.site-head .service-links a:hover,
+.site-head .service-links a:focus-visible {
+  background: #f2f6f9;
+  color: #c71139;
+  outline-offset: -3px;
+}
+.site-head .actions {
+  gap: 14px;
+}
+.site-head .search-icon-btn,
+.site-head .mobile-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  color: #14283f;
+}
+@media (min-width: 1024px) {
+  .site-head .mobile-menu-btn {
+    display: none;
+  }
+}
+.site-head .search-icon-btn:hover,
+.site-head .mobile-menu-btn:hover {
+  color: #c71139;
+}
+.site-head .search-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: min(320px, calc(100vw - 24px));
+  background: #ffffff;
+  border: 1px solid #dae2e9;
+  border-radius: 6px;
+  padding: 12px;
+  box-shadow: 0 10px 25px #14283f1f;
+  z-index: 50;
+}
+.site-head .quote {
+  background: #c71139;
+  color: white;
+  border-radius: 6px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  justify-content: center;
+}
+.site-head .quote.hidden {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .site-head .quote.hidden {
+    display: inline-flex;
+  }
+}
+.site-head .quote:hover {
+  background: #a8072a;
+}
+.site-head .phone-menu {
+  max-height: calc(100dvh - 118px);
+  overflow: auto;
+  padding: 10px 0 27px;
+}
+.site-head .phone-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 2px;
+  width: 100%;
+  border-bottom: 1px solid #dae2e9;
+  font-size: 16px;
+  font-weight: 570;
+}
+.site-head .phone-line.current {
+  color: #c71139;
+}
+.site-head .phone-menu .service-links {
+  padding: 4px 0 8px 14px;
+  border-bottom: 1px solid #dae2e9;
+  background: #f8fafc;
+}
+.site-head .phone-menu .service-links a {
+  padding: 10px 8px;
+  font-size: 14px;
+  color: #334862;
+}
+@media (max-width: 1220px) {
+  .site-head .utility-inner,
+  .site-head .topline {
+    width: 94%;
+  }
+  .site-head .brand {
+    width: 178px;
+  }
+  .site-head .nav-list {
+    gap: 14px;
+  }
+  .site-head .trigger {
+    font-size: 13px;
+  }
+  .site-head .quote {
+    padding: 0 13px;
+  }
+  .site-head .actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 1023px) {
+  .site-head .utility-inner,
+  .site-head .topline {
+    width: 90%;
+  }
+  .site-head .topline {
+    height: 68px;
+  }
+  .site-head .actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .site-head .utility-inner,
+  .site-head .topline,
+  .site-head .phone-menu {
+    width: calc(100% - 36px);
+  }
+  .site-head .topline {
+    height: 64px;
+    gap: 8px;
+  }
+  .site-head .brand {
+    width: 172px;
+  }
+}
+@media (max-width: 375px) {
+  .site-head .utility-inner,
+  .site-head .topline,
+  .site-head .phone-menu {
+    width: calc(100% - 28px);
+  }
+  .site-head .brand {
+    width: 147px;
+  }
+}

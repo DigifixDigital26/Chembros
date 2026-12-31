@@ -39,7 +39,7 @@ export const validateMolecularFormula = (raw) => {
     };
   }
   const parts = value.split(/[·.]/);
-  const partRegex = /^(\d*)([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*|\[[A-Za-z0-9+\-]+\]\d*)+([+\-]\d*)?$/;
+  const partRegex = /^(\d*)([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*|\[[A-Za-z0-9+-]+\]\d*)+([+-]\d*)?$/;
   const hasElement = /[A-Z][a-z]?/.test(value);
   const allValid = parts.every((part) => part.length > 0 && partRegex.test(part));
   if (!hasElement || !allValid) {

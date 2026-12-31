@@ -3,8 +3,6 @@ import AppError from './AppError.js';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const POSITIVE_INT_REGEX = /^[1-9]\d{0,18}$/;
 
-export const isValidUuid = (val) => typeof val === 'string' && UUID_REGEX.test(val.trim());
-
 /**
  * Validates CAS Registry Number format (2-7 digits - 2 digits - 1 check digit)
  * and verifies the official CAS checksum algorithm.
@@ -56,7 +54,7 @@ export const validateMolecularFormula = (raw) => {
   }
   // Allow standard chemical element tokens, counts, parentheses/brackets, hydrate dots, and charge +/-
   const parts = value.split(/[·.]/);
-  const partRegex = /^(\d*)([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*|\[[A-Za-z0-9+\-]+\]\d*)+([+\-]\d*)?$/;
+  const partRegex = /^(\d*)([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*|\[[A-Za-z0-9+-]+\]\d*)+([+-]\d*)?$/;
   const hasElement = /[A-Z][a-z]?/.test(value);
   const allValid = parts.every((part) => part.length > 0 && partRegex.test(part));
   if (!hasElement || !allValid) {

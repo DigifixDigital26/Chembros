@@ -169,6 +169,12 @@ export const verifyUploadedSignatures = (req, res, next) => {
   return next();
 };
 
+export const uploadPublicationCover = multer({
+  storage,
+  fileFilter: imageOnlyFilter,
+  limits: { files: 1, fileSize: 5 * 1024 * 1024, fields: 20, fieldSize: 400000 }
+}).single('cover');
+
 export const uploadSingleImage = multer({
   storage,
   fileFilter: imageOnlyFilter,

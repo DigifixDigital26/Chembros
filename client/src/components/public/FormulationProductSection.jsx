@@ -1,5 +1,8 @@
+import {Check} from 'lucide-react';
+import {Action,PhotoBanner,Solution} from './CompanySections.jsx';
+import SeoHead from '../common/SeoHead.jsx';
 import React from 'react';
-import { Beaker, CheckCircle2, Lightbulb } from 'lucide-react';
+
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 
 const FORMULATION_TRANSLATIONS = {
@@ -477,14 +480,7 @@ const FORMULATION_TRANSLATIONS = {
       {
         number: '08',
         title: '婴幼儿护理与宠物护理配方',
-        products: [
-          '婴儿洗发沐浴露',
-          '婴儿润肤乳',
-          '婴儿按摩油',
-          '宠物洗毛水',
-          '宠物护毛素',
-          '宠物护理喷雾'
-        ]
+        products: ['婴儿洗发沐浴露', '婴儿润肤乳', '婴儿按摩油', '宠物洗毛水', '宠物护毛素', '宠物护理喷雾']
       },
       {
         number: '09',
@@ -536,176 +532,49 @@ const FORMULATION_TRANSLATIONS = {
   }
 };
 
-const pickText = (primary, fallback, key) => {
-  const val = primary?.[key];
-  return typeof val === 'string' && val.trim().length > 0 ? val : fallback[key];
-};
 
-const pickStringArray = (primary, fallback, key) => {
-  const enItems = Array.isArray(fallback?.[key]) ? fallback[key] : [];
-  const rawItems = Array.isArray(primary?.[key]) ? primary[key] : [];
-  if (rawItems.length === 0) return enItems;
-  return enItems.map((enItem, idx) =>
-    typeof rawItems[idx] === 'string' && rawItems[idx].trim().length > 0 ? rawItems[idx] : enItem
-  );
-};
+const capabilities = [
+ 'Custom Formulation Development','Product Concept Development','Ingredient Selection','Fragrance Development',
+ 'Texture & Performance Optimisation','Sample Development','Formulation Refinement'
+];
+const steps=['Requirement Discussion','Concept & Research','Formulation Development','Sample Development','Testing & Refinement','Final Formulation'];
+const project='/request-quote?service=Formulation%20and%20product%20development';
 
-const resolveCategories = (primary, fallback) => {
-  const enCats = Array.isArray(fallback?.productCategories) ? fallback.productCategories : [];
-  const rawCats = Array.isArray(primary?.productCategories) ? primary.productCategories : [];
-  if (rawCats.length === 0) return enCats;
-  return enCats.map((enCat, idx) => {
-    const rawCat = rawCats[idx];
-    if (!rawCat) return enCat;
-    const enProducts = Array.isArray(enCat.products) ? enCat.products : [];
-    const rawProducts = Array.isArray(rawCat.products) ? rawCat.products : [];
-    const products =
-      rawProducts.length >= enProducts.length
-        ? rawProducts.map((p, pIdx) => (typeof p === 'string' && p.trim() ? p : enProducts[pIdx]))
-        : enProducts;
-    return {
-      number: enCat.number,
-      title: typeof rawCat.title === 'string' && rawCat.title.trim() ? rawCat.title : enCat.title,
-      products
-    };
-  });
-};
+function useFormulation(){
+ const {currentLang}=useLocalizedPath();
+ return FORMULATION_TRANSLATIONS[currentLang] || FORMULATION_TRANSLATIONS.en;
+}
 
-const FormulationProductSection = ({ surfaceOrder = 'services' }) => {
-  const { currentLang } = useLocalizedPath();
+export function FormulationSummary({overview=false}){
+ const {heading,introParagraphs}=useFormulation();
+ return <section className="cb-tint">
+  <div className="cb-section cb-wrap cb-split">
+   <div className="cb-copy">
+    <h2>{heading} Division</h2>
+    <p>{introParagraphs[0]}</p>
+    <p>{introParagraphs[1]}</p>
+    <p>Our services cover the complete product development process, from concept formulation and ingredient selection to sample development, testing and formulation refinement.</p>
+    {overview && <Action to="/formulation-product-development">Explore Our Services</Action>}
+   </div>
+   <ul className="cb-list">{capabilities.map(text=><li key={text}><Check size={18}/>{text}</li>)}</ul>
+  </div>
+ </section>
+}
 
-  const enData = FORMULATION_TRANSLATIONS.en;
-  const rawData = FORMULATION_TRANSLATIONS[currentLang] || enData;
-
-  const content = {
-    heading: pickText(rawData, enData, 'heading'),
-    introParagraphs: pickStringArray(rawData, enData, 'introParagraphs'),
-    productCategories: resolveCategories(rawData, enData),
-    servicesHeading: pickText(rawData, enData, 'servicesHeading'),
-    servicePrefix: pickText(rawData, enData, 'servicePrefix'),
-    services: pickStringArray(rawData, enData, 'services'),
-    approachHeading: pickText(rawData, enData, 'approachHeading'),
-    approachText: pickText(rawData, enData, 'approachText')
-  };
-
-  const isServicesLayout = surfaceOrder === 'services';
-  const categoriesBg = isServicesLayout
-    ? 'border-t border-[#D4DBE4] bg-[#F1F4F8]'
-    : 'border-b border-[#D4DBE4] bg-white';
-  const categoryCardBg = isServicesLayout ? 'bg-white' : 'bg-[#F8F9FB]';
-  const servicesBg = isServicesLayout
-    ? 'border-t border-[#D4DBE4] bg-white'
-    : 'border-b border-[#D4DBE4] bg-[#F1F4F8]';
-  const serviceCardBg = isServicesLayout ? 'bg-[#F8F9FB]' : 'bg-white';
-  const approachBg = isServicesLayout
-    ? 'border-t border-[#D4DBE4] bg-[#F1F4F8]'
-    : 'border-b border-[#D4DBE4] bg-[#F8F9FB]';
-
-  return (
-    <>
-      {/* Separate Section 1: Formulation & Product Development + 10 Product Categories */}
-      <section id="formulation-product-development" className={`${categoriesBg} py-14`}>
-        <div className="container-corporate">
-          <div className="max-w-4xl">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              {content.heading}
-            </h2>
-            <div className="mt-2.5 h-[2px] w-14 bg-[#C62828]" aria-hidden="true" />
-            <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#4A5565] sm:text-base">
-              {content.introParagraphs.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {content.productCategories.map((category) => (
-              <article
-                key={category.number}
-                className={`rounded border border-[#D4DBE4] ${categoryCardBg} p-5 shadow-subtle`}
-              >
-                <div className="flex items-center gap-3 border-b border-[#D4DBE4] pb-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-xs font-bold text-white">
-                    {category.number}
-                  </span>
-                  <h3 className="font-display text-base font-bold text-[#1B2A41]">
-                    {category.number}. {category.title}
-                  </h3>
-                </div>
-
-                <ul className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-2">
-                  {category.products.map((product, pIdx) => (
-                    <li
-                      key={`${category.number}-${pIdx}`}
-                      className="flex items-start gap-2 text-sm text-[#1F2430]"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C62828]" />
-                      <span>{product}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Separate Section 2: Our Custom Formulation Services */}
-      <section className={`${servicesBg} py-14`}>
-        <div className="container-corporate">
-          <div className="max-w-3xl">
-            <h2 className="font-display text-2xl font-bold text-[#1B2A41] sm:text-3xl">
-              {content.servicesHeading}
-            </h2>
-            <div className="mt-2.5 h-[2px] w-14 bg-[#C62828]" aria-hidden="true" />
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {content.services.map((service, idx) => (
-              <article
-                key={`${idx}-${service}`}
-                className={`flex items-start gap-3.5 rounded border border-[#D4DBE4] ${serviceCardBg} p-5 shadow-subtle`}
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-white">
-                  <Beaker className="h-4 w-4" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C62828]">
-                    {content.servicePrefix} {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="mt-0.5 font-display text-sm font-semibold leading-snug text-[#1B2A41] sm:text-base">
-                    {service}
-                  </h3>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Separate Section 3: Our Approach */}
-      <section className={`${approachBg} py-14`}>
-        <div className="container-corporate">
-          <div className="rounded border border-[#D4DBE4] border-l-4 border-l-[#1B2A41] bg-white p-6 shadow-subtle sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-[#1B2A41] text-white">
-                <Lightbulb className="h-6 w-6" />
-              </div>
-              <div>
-                <h2 className="font-display text-2xl font-bold text-[#1B2A41]">
-                  {content.approachHeading}
-                </h2>
-                <div className="mt-2 h-[2px] w-12 bg-[#C62828]" aria-hidden="true" />
-                <p className="mt-4 max-w-4xl text-sm leading-relaxed text-[#4A5565] sm:text-base">
-                  {content.approachText}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-};
-
-export default FormulationProductSection;
+export default function FormulationProductSection(){
+ const {heading,introParagraphs}=useFormulation();
+ return <div className="cb-page">
+  <SeoHead title={heading} description={introParagraphs[0]}/>
+  <PhotoBanner title={heading} image="/design/formulation.webp" summary="Custom formulation and tailored product development solutions for businesses, startups and established manufacturers.">
+   <Action to={project}>Discuss Your Project</Action>
+  </PhotoBanner>
+  <FormulationSummary/>
+  <section className="cb-wrap cb-section cb-copy">
+   <h2>Industries We Support</h2>
+   <p>Cosmetic brands, perfume houses, FMCG companies, startups, entrepreneurs, established manufacturers and research organisations.</p>
+   <h2>Proposed Development Process</h2>
+   <ol className="cb-list cb-steps">{steps.map((step,i)=><li key={step}>0{i+1} · {step}</li>)}</ol>
+  </section>
+  <Solution consultation={project}/>
+ </div>
+}

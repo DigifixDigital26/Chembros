@@ -15,4 +15,8 @@
   <url><loc>https://chembrospharma.com/contact</loc><priority>0.7</priority></url>
   <url><loc>https://chembrospharma.com/privacy-policy</loc><priority>0.6</priority></url>
   <url><loc>https://chembrospharma.com/terms</loc><priority>0.5</priority></url>
+  <url><loc>https://chembrospharma.com/news</loc><priority>0.7</priority></url>
+  <url><loc>https://chembrospharma.com/events</loc><priority>0.7</priority></url>
+  <url><loc>https://chembrospharma.com/formulation-product-development</loc><priority>0.7</priority></url>
+  <url><loc>https://chembrospharma.com/academic-program</loc><priority>0.7</priority></url>
 </urlset>

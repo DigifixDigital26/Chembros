@@ -11,6 +11,7 @@ import { attachCookies, sanitizeInputs } from './middleware/securityMiddleware.j
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 import AppError from './utils/AppError.js';
 
+import {publicationRoutes} from './routes/publicationRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import adminProductRoutes from './routes/adminProductRoutes.js';
@@ -132,6 +133,10 @@ export const createApp = () => {
       { path: '/request-quote', priority: '0.9' },
       { path: '/contact', priority: '0.7' },
       { path: '/privacy-policy', priority: '0.6' },
+      { path: '/academic-program', priority: '0.7' },
+      { path: '/news', priority: '0.7' },
+      { path: '/events', priority: '0.7' },
+      { path: '/formulation-product-development', priority: '0.8' },
       { path: '/terms', priority: '0.5' }
     ];
 
@@ -170,6 +175,8 @@ export const createApp = () => {
 
   app.use('/api', apiLimiter);
 
+  app.use('/api/publications', publicationRoutes());
+  app.use('/api/admin/publications', publicationRoutes(true));
   app.use('/api/auth', authRoutes);
   app.use('/api/products', productRoutes);
   app.use('/api/admin/products', adminProductRoutes);

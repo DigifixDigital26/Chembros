@@ -1,9 +1,12 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SiteProvider } from './context/SiteContext.jsx';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import LoadingSpinner from './components/common/LoadingSpinner.jsx';
 
+const FormulationPage = lazy(() => import('./components/public/FormulationProductSection.jsx'));
+const Publications = lazy(() => import('./components/public/Publications.jsx'));
+const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
 const HomePage = lazy(() => import('./pages/public/HomePage.jsx'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage.jsx'));
 const ServicesPage = lazy(() => import('./pages/public/ServicesPage.jsx'));
@@ -20,6 +23,10 @@ const TermsPage = lazy(() => import('./pages/public/TermsPage.jsx'));
 
 const renderPublicChildren = () => (
   <>
+    <Route path="*" element={<NotFound />} />
+    <Route path="news/:slug?" element={<Publications kind="news" />} />
+    <Route path="events/:slug?" element={<Publications kind="events" />} />
+    <Route path="formulation-product-development" element={<FormulationPage />} />
     <Route index element={<HomePage />} />
     <Route path="about" element={<AboutPage />} />
     <Route path="services" element={<ServicesPage />} />
@@ -31,7 +38,10 @@ const renderPublicChildren = () => (
     <Route path="impurity-synthesis" element={<DivisionPage divisionKey="impurity-synthesis" />} />
     <Route path="divisions/fluorescent-dyes" element={<DivisionPage divisionKey="fluorescent-dyes" />} />
     <Route path="fluorescent-dyes" element={<DivisionPage divisionKey="fluorescent-dyes" />} />
-    <Route path="divisions/specialty-fine-chemicals" element={<DivisionPage divisionKey="specialty-fine-chemicals" />} />
+    <Route
+      path="divisions/specialty-fine-chemicals"
+      element={<DivisionPage divisionKey="specialty-fine-chemicals" />}
+    />
     <Route path="specialty-fine-chemicals" element={<DivisionPage divisionKey="specialty-fine-chemicals" />} />
     <Route path="products" element={<ProductsPage />} />
     <Route path="products/:slug" element={<ProductDetailsPage />} />
@@ -66,9 +76,6 @@ const App = () => {
             <Route path="/zh" element={<PublicLayout />}>
               {renderPublicChildren()}
             </Route>
-
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </SiteProvider>

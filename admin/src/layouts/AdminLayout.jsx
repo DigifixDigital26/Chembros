@@ -11,6 +11,8 @@ const resolvePageTitle = (pathname) => {
   if (pathname.startsWith('/categories')) return 'Product Categories';
   if (pathname.startsWith('/inventory')) return 'Stock Overview';
   if (pathname.startsWith('/inquiries')) return 'Inquiry Management';
+  if (pathname.startsWith('/news')) return 'News';
+  if (pathname.startsWith('/events')) return 'Events';
   if (pathname.startsWith('/account')) return 'Account & Security';
   return 'Dashboard Overview';
 };

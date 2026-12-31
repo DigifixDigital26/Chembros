@@ -36,10 +36,6 @@
 }
 
 @layer components {
-  .container-corporate {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
-  }
-
   .btn-primary {
     @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#D7262E] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#B81D24] focus:outline-none focus:ring-2 focus:ring-[#D7262E]/40 disabled:cursor-not-allowed disabled:opacity-60;
   }
