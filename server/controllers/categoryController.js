@@ -1,5 +1,6 @@
 import categoryRepository from '../repositories/categoryRepository.js';
 import productRepository from '../repositories/productRepository.js';
+import { getDefaultLowStockThreshold } from '../utils/stock.js';
 import AppError from '../utils/AppError.js';
 import { createSlug } from '../utils/slugify.js';
 import { isValidRecordId, normalizeRecordId } from '../utils/validators.js';
@@ -67,7 +68,7 @@ export const getAdminCategories = async (req, res, next) => {
       productCount: countMap.get(String(cat.id)) || 0
     }));
 
-    return res.json({ success: true, categories: enriched });
+    return res.json({ success: true, categories: enriched, lowStockThreshold: getDefaultLowStockThreshold() });
   } catch (err) {
     return next(err);
   }
@@ -129,19 +130,16 @@ export const updateCategory = async (req, res, next) => {
     }
 
     if (req.file) {
-      if (category.image?.url) {
-        await deleteStoredAsset({ url: category.image.url });
-      }
       const uploaded = await uploadBuffer(req.file, 'categories', 'image');
       updates.image = { url: uploaded.url };
     } else if (req.body.removeImage === 'true' && category.image?.url) {
-      await deleteStoredAsset({ url: category.image.url });
       updates.image = { url: '' };
     }
 
     const updated = Object.keys(updates).length > 0
       ? await categoryRepository.updateById(category.id, updates)
       : category;
+    if (updated && updates.image && category.image?.url) await deleteStoredAsset({ url: category.image.url });
     const productCount = await productRepository.countForCategory(category.id);
 
     return res.json({
@@ -171,11 +169,10 @@ export const deleteCategory = async (req, res, next) => {
       );
     }
 
+    await categoryRepository.deleteById(category.id);
     if (category.image?.url) {
       await deleteStoredAsset({ url: category.image.url });
     }
-
-    await categoryRepository.deleteById(category.id);
 
     return res.json({
       success: true,

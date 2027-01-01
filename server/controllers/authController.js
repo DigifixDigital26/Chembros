@@ -26,7 +26,7 @@ const JWT_OTP_AUDIENCE = 'chembros-pharma-admin-otp';
 const getCookieBaseOptions = (req) => {
   const { isProd, cookieDomain } = getEnvConfig();
   const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
-  const secure = process.env.COOKIE_SECURE === 'true' || (isProd && isHttps) || isHttps;
+  const secure = process.env.COOKIE_SECURE === 'true' || isProd || isHttps;
   const isCrossSite = Boolean(
     req.headers.origin &&
       req.headers.host &&
@@ -67,19 +67,20 @@ const issueSessionCookies = (req, res, admin) => {
     }
   );
 
+  const sessionMaxAge = Math.min(COOKIE_MAX_AGE_MS, jwt.decode(token).exp * 1000 - Date.now());
   const csrfToken = crypto.randomBytes(32).toString('hex');
   const baseOpts = getCookieBaseOptions(req);
 
   res.cookie(ADMIN_COOKIE_NAME, token, {
     ...baseOpts,
     httpOnly: true,
-    maxAge: COOKIE_MAX_AGE_MS
+    maxAge: sessionMaxAge
   });
 
   res.cookie(CSRF_COOKIE_NAME, csrfToken, {
     ...baseOpts,
     httpOnly: false,
-    maxAge: COOKIE_MAX_AGE_MS
+    maxAge: sessionMaxAge
   });
 
   return csrfToken;
@@ -218,7 +219,7 @@ export const login = async (req, res, next) => {
     const password = typeof req.body.password === 'string' ? req.body.password : '';
     const admin = await adminRepository.findByEmail(email, { includePassword: true });
 
-    if (!admin || !admin.isActive) {
+    if (!admin || !admin.isActive || !['admin', 'super_admin'].includes(admin.role)) {
       return next(new AppError('Invalid email or password.', 401));
     }
 
@@ -306,7 +307,10 @@ export const verifyOtp = async (req, res, next) => {
       lastLoginAt: new Date().toISOString()
     });
 
-    const csrfToken = issueSessionCookies(req, res, updatedAdmin || admin);
+    if (!updatedAdmin?.isActive || updatedAdmin.tokenVersion !== admin.tokenVersion) {
+      throw new AppError('Session expired. Please sign in again.', 401);
+    }
+    const csrfToken = issueSessionCookies(req, res, updatedAdmin);
 
     const meta = getClientMetadata(req);
     emailService
@@ -389,7 +393,7 @@ export const forgotPassword = async (req, res, next) => {
     const genericMessage = 'If an administrator account with that email exists, a password reset link has been sent.';
 
     const admin = await adminRepository.findByEmail(email);
-    if (!admin || !admin.isActive) {
+    if (!admin || !admin.isActive || !['admin', 'super_admin'].includes(admin.role)) {
       return res.json({
         success: true,
         message: genericMessage
@@ -421,7 +425,8 @@ export const forgotPassword = async (req, res, next) => {
 
     if (!emailResult.success) {
       await authSecurityRepository.invalidateActiveResetsForAdmin(admin.id);
-      return next(new AppError('Unable to process password reset email at this time. Please try again later.', 503));
+      // Keep the response identical for known and unknown accounts.
+      return res.json({ success: true, message: genericMessage });
     }
 
     return res.json({
@@ -455,12 +460,12 @@ export const resetPassword = async (req, res, next) => {
       return next(new AppError('Invalid or expired password reset link.', 400));
     }
 
+    await authSecurityRepository.markPasswordResetUsed(resetRecord.id);
     await adminRepository.updateById(admin.id, {
       password: newPassword,
       tokenVersion: admin.tokenVersion + 1
     });
 
-    await authSecurityRepository.markPasswordResetUsed(resetRecord.id);
     await authSecurityRepository.invalidateActiveResetsForAdmin(admin.id);
     await authSecurityRepository.invalidateActiveOtpsForAdmin(admin.id);
 
@@ -571,6 +576,8 @@ export const changePassword = async (req, res, next) => {
       tokenVersion: admin.tokenVersion + 1
     });
 
+    await authSecurityRepository.invalidateActiveResetsForAdmin(admin.id);
+    await authSecurityRepository.invalidateActiveOtpsForAdmin(admin.id);
     const csrfToken = issueSessionCookies(req, res, updated);
 
     emailService

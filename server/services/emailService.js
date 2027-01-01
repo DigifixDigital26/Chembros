@@ -64,7 +64,7 @@ const emailService = {
       if (error) {
         const message = error.message || 'Resend email delivery failed.';
         if (process.env.NODE_ENV !== 'test') {
-          console.error('Resend API error:', message);
+          console.error('Resend API rejected an email.');
         }
         return { success: false, error: message };
       }
@@ -73,7 +73,7 @@ const emailService = {
     } catch (err) {
       const message = err?.message || 'Unexpected error while sending email.';
       if (process.env.NODE_ENV !== 'test') {
-        console.error('Email delivery exception:', message);
+        console.error('Email delivery failed.');
       }
       return { success: false, error: message };
     }

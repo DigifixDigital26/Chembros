@@ -23,7 +23,7 @@ export function ResearchSection({overview=false}){
    <p>For product development, we work from your technical brief to select ingredients, prepare samples and refine formulations based on testing.</p>
    {overview && <Action to="/research-development">Research &amp; Development</Action>}
   </div>
-  <img className="cb-photo" src="/design/research.webp" alt="Chemist working in the research laboratory"/>
+  <img className="cb-photo" width="1280" height="960" loading="lazy" src="/design/research.webp" alt="Chemist working in the research laboratory"/>
  </section>
 }
 

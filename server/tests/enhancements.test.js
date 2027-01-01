@@ -10,6 +10,8 @@ import { generateProductPdfBuffer } from '../services/productPdfService.js';
 import adminRepository from '../repositories/adminRepository.js';
 import authSecurityRepository from '../repositories/authSecurityRepository.js';
 import emailService from '../services/emailService.js';
+import categoryRepository from '../repositories/categoryRepository.js';
+import publicationRepository from '../repositories/publicationRepository.js';
 import productRepository from '../repositories/productRepository.js';
 import inquiryRepository from '../repositories/inquiryRepository.js';
 
@@ -96,10 +98,11 @@ test('generateProductPdfBuffer generates valid A4 PDF for complete, minimal, and
   assert.equal(minimalPdf.subarray(0, 5).toString('ascii'), '%PDF-');
 });
 
-test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export, PDF & sitemap', async () => {
+test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export, PDF & sitemap', async (t) => {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'enhancement-test-jwt-secret-key-32-chars!!';
   process.env.CLIENT_URL = 'http://localhost:5173';
+  process.env.PUBLIC_SITE_URL = process.env.CLIENT_URL;
   process.env.LOW_STOCK_THRESHOLD = '5';
   process.env.SUPABASE_URL = 'https://example.supabase.co';
   process.env.SUPABASE_SECRET_KEY = 'sb_secret_test_key';
@@ -231,7 +234,9 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     return { product: prodState, conflict: false };
   };
   productRepository.findAllForStockStats = async () => [{ quantity: prodState.quantity, minStockLevel: 5 }];
-  productRepository.findPublishedForSitemap = async () => [{ slug: 'active-compound', updatedAt: prodState.updatedAt }];
+  t.mock.method(categoryRepository, 'findAll', async ({ activeOnly }) => activeOnly ? [{ id: 1, slug: 'active-category' }] : []);
+  t.mock.method(publicationRepository, 'list', async (kind) => [{ slug: 'published-' + kind }]);
+  productRepository.findPublishedForSitemap = async () => [{ slug: 'active-compound', categoryId: 1, updatedAt: prodState.updatedAt }];
   inquiryRepository.findById = async (id) => (id === inqId ? inqState : null);
   inquiryRepository.updateById = async (_id, u) => {
     inqState = { ...inqState, ...u };
@@ -374,8 +379,14 @@ test('HTTP endpoints: inventory mg controls, inquiry notes/assign/archive/export
     const sitemapRes = await fetch(`${base}/sitemap.xml`);
     assert.equal(sitemapRes.status, 200);
     const sitemapXml = await sitemapRes.text();
-    assert.ok(sitemapXml.includes('/products/active-compound'));
+    assert.ok(sitemapXml.includes('https://www.chembrospharma.com/products/active-compound'));
     assert.ok(!sitemapXml.includes('draft-compound'));
+    assert.ok(sitemapXml.includes('/products?category=active-category'));
+    assert.ok(sitemapXml.includes('/events/published-events'));
+    assert.ok(sitemapXml.includes('/news/published-news'));
+    assert.doesNotMatch(sitemapXml, /localhost|\/admin|\/login|\/api\//);
+    productRepository.findPublishedForSitemap = async () => { throw new Error('Database unavailable'); };
+    assert.equal((await fetch(base + '/sitemap.xml')).status, 503);
   } finally {
     server.closeAllConnections?.();
     await new Promise((resolve) => server.close(resolve));

@@ -21,7 +21,7 @@ const PrivacyPolicyPage = lazy(() => import('./pages/public/PrivacyPolicyPage.js
 const AcademicProgramPage = lazy(() => import('./pages/public/AcademicProgramPage.jsx'));
 const TermsPage = lazy(() => import('./pages/public/TermsPage.jsx'));
 
-const renderPublicChildren = () => (
+export const renderPublicChildren = () => (
   <>
     <Route path="*" element={<NotFound />} />
     <Route path="news/:slug?" element={<Publications kind="news" />} />
@@ -57,30 +57,30 @@ const renderPublicChildren = () => (
   </>
 );
 
-const App = () => {
+export const PublicApp = () => {
   return (
-    <BrowserRouter>
-      <SiteProvider>
-        <Suspense fallback={<LoadingSpinner />}>
-          <Routes>
-            {/* Public Routes (Unprefixed Default + Localized SEO Prefixes) */}
-            <Route path="/" element={<PublicLayout />}>
-              {renderPublicChildren()}
-            </Route>
-            <Route path="/en" element={<PublicLayout />}>
-              {renderPublicChildren()}
-            </Route>
-            <Route path="/fr" element={<PublicLayout />}>
-              {renderPublicChildren()}
-            </Route>
-            <Route path="/zh" element={<PublicLayout />}>
-              {renderPublicChildren()}
-            </Route>
-          </Routes>
-        </Suspense>
-      </SiteProvider>
-    </BrowserRouter>
+    <SiteProvider>
+      <Suspense fallback={<LoadingSpinner />}>
+        <Routes>
+          {/* Public Routes (Unprefixed Default + Localized SEO Prefixes) */}
+          <Route path="/" element={<PublicLayout />}>
+            {renderPublicChildren()}
+          </Route>
+          <Route path="/en" element={<PublicLayout />}>
+            {renderPublicChildren()}
+          </Route>
+          <Route path="/fr" element={<PublicLayout />}>
+            {renderPublicChildren()}
+          </Route>
+          <Route path="/zh" element={<PublicLayout />}>
+            {renderPublicChildren()}
+          </Route>
+        </Routes>
+      </Suspense>
+    </SiteProvider>
   );
 };
 
-export default App;
+export default function App() {
+  return <BrowserRouter><PublicApp /></BrowserRouter>;
+}

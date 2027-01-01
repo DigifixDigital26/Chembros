@@ -1,6 +1,8 @@
 import { getSupabase } from '../config/db.js';
 import { mapSupabaseError } from '../utils/validators.js';
 
+import AppError from '../utils/AppError.js';
+
 const OTP_TABLE = 'admin_otps';
 const RESET_TABLE = 'admin_password_resets';
 
@@ -78,6 +80,8 @@ const authSecurityRepository = {
       .from(OTP_TABLE)
       .update(updates)
       .eq('id', otpId)
+      .eq('attempts', nextAttempts - 1)
+      .is('used_at', null)
       .select('id, attempts, used_at')
       .maybeSingle();
 
@@ -86,12 +90,16 @@ const authSecurityRepository = {
   },
 
   async markOtpUsed(otpId) {
-    const { error } = await getSupabase()
+    const { data, error } = await getSupabase()
       .from(OTP_TABLE)
       .update({ used_at: new Date().toISOString() })
-      .eq('id', otpId);
+      .eq('id', otpId)
+      .is('used_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .select('id').maybeSingle();
 
     if (error) throw mapSupabaseError(error, 'Failed to mark OTP as used.');
+    if (!data) throw new AppError('Expired or already used. Please request a new verification.', 400);
   },
 
   async cleanupExpiredOtps() {
@@ -149,12 +157,16 @@ const authSecurityRepository = {
   },
 
   async markPasswordResetUsed(resetId) {
-    const { error } = await getSupabase()
+    const { data, error } = await getSupabase()
       .from(RESET_TABLE)
       .update({ used_at: new Date().toISOString() })
-      .eq('id', resetId);
+      .eq('id', resetId)
+      .is('used_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .select('id').maybeSingle();
 
     if (error) throw mapSupabaseError(error, 'Failed to mark password reset token as used.');
+    if (!data) throw new AppError('Expired or already used. Please request a new verification.', 400);
   },
 
   async cleanupExpiredResets() {

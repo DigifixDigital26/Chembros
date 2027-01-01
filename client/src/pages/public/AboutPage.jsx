@@ -19,14 +19,14 @@ export default function AboutPage(){
    <p>Chembros Pharma supplies specialised chemicals for pharmaceutical research and scientific development.</p>
    <p>Our portfolio includes drug-related research compounds, fluorescent dyes and dye–drug conjugates. We also work with clients on custom synthesis and formulation projects.</p>
   </div>
-  <img className="cb-photo" src="/images/desk 2.webp" alt="Rotary evaporator in the Chembros laboratory"/>
+  <img className="cb-photo" width="1200" height="900" loading="lazy" src="/images/desk 2.webp" alt="Rotary evaporator in the Chembros laboratory"/>
  </section>
  <section className="cb-wrap cb-section">
   <h2 className="cb-center">Explore Our Product Categories</h2>
   <div className="cb-cards">
-   {groups.map(({name,path,description,image})=>
+   {groups.map(({name,path,description,dimensions, image})=>
     <Link className="cb-card" key={path} to={buildPath(path)}>
-     <img src={image} alt=""/>
+     <img loading="lazy" decoding="async" width={dimensions[0]} height={dimensions[1]} src={image} alt=""/>
      <div className="cb-card-copy">
       <h3>{name}</h3>
       <p>{description}</p>

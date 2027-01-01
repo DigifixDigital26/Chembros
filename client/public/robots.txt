@@ -1,7 +1,11 @@
 User-agent: *
 Allow: /
-Disallow: /api
+Disallow: /admin
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /auth/
 Disallow: /api/
 Disallow: /uploads/inquiries/
 
-Sitemap: https://chembrospharma.com/sitemap.xml
+Sitemap: https://www.chembrospharma.com/sitemap.xml

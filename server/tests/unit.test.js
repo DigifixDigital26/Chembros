@@ -16,6 +16,7 @@ test('validateEnv rejects missing or weak production secrets and missing Supabas
   const snapshot = { ...process.env };
   try {
     process.env.NODE_ENV = 'production';
+    delete process.env.ADMIN_URL;
     process.env.JWT_SECRET = 'short';
     process.env.CLIENT_URL = 'https://chembrospharma.com';
     process.env.SUPABASE_URL = 'https://example.supabase.co';
@@ -23,10 +24,15 @@ test('validateEnv rejects missing or weak production secrets and missing Supabas
     assert.throws(() => validateEnv({ forceReload: true }), /at least 32 characters/);
 
     process.env.JWT_SECRET = 'a'.repeat(32);
+    assert.throws(() => validateEnv({ forceReload: true }), /ADMIN_URL/);
+    process.env.ADMIN_URL = 'https://admin.chembrospharma.com';
+    process.env.PUBLIC_SITE_URL = process.env.CLIENT_URL;
+    process.env.ADMIN_EMAIL = 'admin@example.test';
+    process.env.RESEND_API_KEY = 'local-only';
+    process.env.EMAIL_FROM = 'sender@example.test';
     const cfg = validateEnv({ forceReload: true });
     assert.equal(cfg.lowStockThreshold, 5);
-    assert.deepEqual(cfg.allowedOrigins, ['https://chembrospharma.com']);
-    assert.equal(cfg.adminUrl, '');
+    assert.deepEqual(cfg.adminOrigins, ['https://admin.chembrospharma.com']);
     assert.equal(cfg.supabaseUrl, 'https://example.supabase.co');
     assert.equal(cfg.supabaseSecretKey, 'sb_secret_test_key');
 
@@ -39,7 +45,6 @@ test('validateEnv rejects missing or weak production secrets and missing Supabas
     ]);
     assert.equal(multiCfg.adminUrl, 'https://admin.chembrospharma.com');
     assert.equal(multiCfg.cookieDomain, '.chembrospharma.com');
-    delete process.env.ADMIN_URL;
     delete process.env.COOKIE_DOMAIN;
 
     delete process.env.SUPABASE_URL;

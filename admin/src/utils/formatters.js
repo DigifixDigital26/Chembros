@@ -29,9 +29,8 @@ export const resolveAssetUrl = (url = '') => {
   if (typeof url !== 'string') return '';
   const trimmed = url.trim();
   if (!trimmed) return '';
-  if (/^(https?:|data:|blob:)/i.test(trimmed)) {
-    return trimmed;
-  }
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[\w+.-]+:|^\/\/|[\\\x00-\x1f]/.test(trimmed)) return '';
   const normalizedStatic = normalizeStaticImagePath(trimmed);
   if (normalizedStatic === '/api' || normalizedStatic.startsWith('/api/')) {
     const suffix = normalizedStatic.slice('/api'.length);

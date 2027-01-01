@@ -22,10 +22,7 @@ const resolveApiOrigin = (apiBaseUrl) => {
   return '';
 };
 
-const rawEnvApiBaseUrl =
-  typeof import.meta !== 'undefined' && import.meta.env
-    ? import.meta.env.VITE_API_BASE_URL || ''
-    : '';
+const rawEnvApiBaseUrl = import.meta.env?.VITE_API_BASE_URL || '';
 
 const API_BASE_URL = normalizeApiBaseUrl(rawEnvApiBaseUrl);
 const API_ORIGIN = resolveApiOrigin(API_BASE_URL);
@@ -33,7 +30,7 @@ const API_ORIGIN = resolveApiOrigin(API_BASE_URL);
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000,
-  withCredentials: true
+  withCredentials: false
 });
 
 export { API_BASE_URL, API_ORIGIN, normalizeApiBaseUrl };

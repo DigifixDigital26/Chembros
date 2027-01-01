@@ -33,7 +33,10 @@ router.post(
     body('projectRequirements').optional().isString().trim().isLength({ max: 4000 }),
     body('message').optional().isString().trim().isLength({ max: 4000 }),
     body('ndaRequested').optional().isBoolean().toBoolean(),
-    body('privacyConsent').optional().isBoolean().toBoolean(),
+    body('privacyConsent').custom((value, { req }) => {
+      const consent = value ?? req.body.consent;
+      return consent === true || consent === 'true';
+    }).withMessage('Please agree to the privacy policy before submitting.'),
     body('website').optional().isString().trim().isLength({ max: 200 }),
     body('language').optional().isIn(['en', 'fr', 'zh'])
   ],

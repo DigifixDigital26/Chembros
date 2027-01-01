@@ -1,14 +1,11 @@
 import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath } from 'node:url';
 import { validateEnv } from './config/env.js';
 import connectDB from './config/db.js';
 import { createApp } from './app.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '.env') });
 
+dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) });
 let server = null;
 
 const startServer = async () => {
@@ -39,7 +36,7 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
 process.on('unhandledRejection', (err) => {
-  console.error('Unhandled promise rejection:', err?.message || err);
+  console.error('Unhandled promise rejection. Shutting down.');
   if (server) {
     server.close(() => process.exit(1));
   } else {

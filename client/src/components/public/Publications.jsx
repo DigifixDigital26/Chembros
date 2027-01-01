@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import api, { API_BASE_URL } from '../../services/api.js';
+import { safeHref } from '../../utils/formatters.js';
 import SeoHead from '../common/SeoHead.jsx';
 import { Crumb } from './Overview.jsx';
 import { Solution } from './CompanySections.jsx';
@@ -105,7 +106,7 @@ function Feed({ feed, kind = 'news', slug }) {
         ))}
       </div>
       <div className="stack">
-        <img className="newsphoto" src={cover(item)} alt={item.coverAlt} />
+        <img className="newsphoto" width="640" height="185" loading="lazy" decoding="async" src={cover(item)} alt={item.coverAlt} />
         <span className="eyebrow">{events ? 'Event' : 'Latest news'}</span>
         <h2>{item.title}</h2>
         <Dates item={item} />
@@ -123,7 +124,7 @@ function Story({ kind, slug }) {
   const dialog = useRef(null);
   const { buildPath } = useLocalizedPath();
   const navigate = useNavigate();
-  const { item, feedback } = useFeed(kind + '/' + slug);
+  const { item, feedback, error } = useFeed(kind + '/' + encodeURIComponent(slug));
   const close = () => navigate(buildPath('/' + kind), { replace: true });
   useEffect(() => {
     dialog.current?.showModal();
@@ -142,21 +143,22 @@ function Story({ kind, slug }) {
             <X />
           </button>
         </div>
+        {error && <SeoHead title="Entry unavailable" noindex />}
         {feedback || (
           <>
             <SeoHead title={item.title} description={item.summary} ogImage={cover(item)} />
             <h2>{item.title}</h2>
             <Dates item={item} />
             <strong>{item.summary}</strong>
-            <img src={cover(item)} alt={item.coverAlt} />
+            <img src={cover(item)} width="1200" height="675" decoding="async" alt={item.coverAlt} />
             <div className="rich" dangerouslySetInnerHTML={{ __html: item.body }} />
             {item.onlineUrl && (
-              <a className="link" href={item.onlineUrl}>
+              <a className="link" href={safeHref(item.onlineUrl, { allowRelative: false })}>
                 Join online <ArrowUpRight size={16} />
               </a>
             )}
             {item.registrationUrl && (
-              <a href={item.registrationUrl} className="btn">
+              <a href={safeHref(item.registrationUrl, { allowRelative: false })} className="btn">
                 Register
               </a>
             )}
@@ -174,11 +176,10 @@ export default function Publications({ kind }) {
   return (
     <>
       <div className="design">
-        <SeoHead
+        {!slug && <SeoHead
           title={events ? 'Events | Chembros Pharma' : 'Latest News & Updates | Chembros Pharma'}
-          description="News and events from Chembros Pharma"
-          noindex={Boolean(slug)}
-        />
+          description={events ? 'Find upcoming and past Chembros Pharma events, venues and registration details.' : 'Read the latest company news and research updates from Chembros Pharma.'}
+        />}
         <Crumb label={events ? 'Events' : 'News'} />
         <section className="wrap section" style={{ paddingTop: '22px', paddingBottom: events ? '42px' : '72px' }}>
           <h1>{events ? 'Events' : 'Latest News & Updates'}</h1>

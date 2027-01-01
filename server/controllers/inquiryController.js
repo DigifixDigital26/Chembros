@@ -12,6 +12,8 @@ import {
 } from '../services/storageService.js';
 
 export const submitInquiry = async (req, res, next) => {
+  let attachment = {};
+  let created = false;
   try {
     if (req.body.website && String(req.body.website).trim().length > 0) {
       return next(new AppError('Invalid submission.', 400));
@@ -24,7 +26,6 @@ export const submitInquiry = async (req, res, next) => {
       productDoc = await productRepository.findById(normalizeRecordId(String(req.body.product)), { activeOnly: true });
     }
 
-    let attachment = {};
     if (req.file) {
       attachment = await uploadBuffer(req.file, 'inquiries/attachments', 'raw', { privateStorage: true });
     }
@@ -54,6 +55,7 @@ export const submitInquiry = async (req, res, next) => {
       language: ['en', 'fr', 'zh'].includes(req.body.language) ? req.body.language : 'en'
     });
 
+    created = true;
     if (inquiry.attachment?.storageKey) {
       const updatedAttachment = {
         ...inquiry.attachment,
@@ -73,6 +75,7 @@ export const submitInquiry = async (req, res, next) => {
       }
     });
   } catch (err) {
+    if (!created && attachment.storageKey) await deleteStoredAsset(attachment);
     return next(err);
   }
 };
@@ -129,8 +132,7 @@ export const downloadInquiryAttachment = async (req, res, next) => {
     }
 
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
-    return res.sendFile(filePath);
+    return res.download(filePath, safeFilename, { cacheControl: false });
   } catch (err) {
     return next(err);
   }
@@ -165,14 +167,13 @@ export const deleteInquiry = async (req, res, next) => {
       return next(new AppError('Inquiry not found.', 404));
     }
 
+    await inquiryRepository.deleteById(inquiry.id);
     if (inquiry.attachment?.storageKey || inquiry.attachment?.url) {
       await deleteStoredAsset({
         url: inquiry.attachment.url,
         storageKey: inquiry.attachment.storageKey
       });
     }
-
-    await inquiryRepository.deleteById(inquiry.id);
 
     return res.json({
       success: true,

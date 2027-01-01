@@ -1,114 +1,71 @@
-import { useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getUrlLangPrefix, stripLangPrefix } from '../../hooks/useLocalizedPath.js';
 import { SUPPORTED_LANGUAGES } from '../../utils/i18n.js';
 
-const upsertLink = (rel, href, attrs = {}) => {
-  const selectorParts = [`link[rel="${rel}"]`];
-  if (attrs.hreflang) {
-    selectorParts.push(`[hreflang="${attrs.hreflang}"]`);
-  }
-  const selector = selectorParts.join('');
-  let link = document.head.querySelector(selector);
-  if (!link) {
-    link = document.createElement('link');
-    link.setAttribute('rel', rel);
-    Object.entries(attrs).forEach(([k, v]) => link.setAttribute(k, v));
-    document.head.appendChild(link);
-  }
-  link.setAttribute('href', href);
+export const SeoContext = createContext(null);
+const aliases = {
+  '/quality-capabilities': '/quality',
+  '/privacy-confidentiality': '/privacy-policy'
 };
+for (const slug of ['api-intermediates', 'custom-synthesis', 'impurity-synthesis', 'fluorescent-dyes', 'specialty-fine-chemicals']) {
+  aliases['/' + slug] = '/divisions/' + slug;
+}
 
-const upsertMeta = (attrName, attrValue, content) => {
-  if (!content) return;
-  let meta = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.setAttribute(attrName, attrValue);
-    document.head.appendChild(meta);
-  }
-  meta.setAttribute('content', content);
-};
-
-const removeSeoLinks = () => {
-  document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]').forEach((el) => {
-    el.remove();
-  });
-};
-
-const SeoHead = ({ title, description, noindex = false, ogType = 'website', ogImage = '', structuredData = null }) => {
-  const location = useLocation();
+export default function SeoHead({
+  title, description, noindex = false, ogType = 'website', ogImage, structuredData, canonicalPath
+}) {
+  const { pathname } = useLocation();
   const { i18n } = useTranslation();
-  const lang = SUPPORTED_LANGUAGES.includes(i18n.language) ? i18n.language : 'en';
+  const capture = useContext(SeoContext);
+  const origin = import.meta.env.VITE_PUBLIC_SITE_URL;
+  const bare = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
+  const path = canonicalPath || aliases[bare] || bare;
+  const localized = (lang) => !lang || lang === 'en'
+    ? origin + path : origin + '/' + lang + (path === '/' ? '' : path);
+  const url = localized(getUrlLangPrefix(pathname));
+  const brand = 'Chembros Pharma';
+  const fullTitle = title?.includes(brand) ? title : (title ? title + ' | ' : '') + brand;
+  const image = new URL(ogImage || '/design/research.webp', origin).href;
+  const summary = (description || fullTitle).trim().replace(/\s+/g, ' ').slice(0, 180);
+  const schema = structuredData || (path === '/' && {
+    '@context': 'https://schema.org', '@type': 'Organization', name: brand, url: origin + '/',
+    logo: origin + '/images/chembros-logo.svg'
+  });
 
   useEffect(() => {
-    const fullTitle = title ? `${title} | Chembros Pharma` : 'Chembros Pharma';
-    document.title = fullTitle;
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    document.documentElement.lang = i18n.language === 'zh' ? 'zh-CN' : i18n.language;
+    document.head.querySelectorAll('[data-seo]').forEach((tag) => tag.remove());
+  }, [i18n.language]);
 
-    let metaRobots = document.head.querySelector('meta[name="robots"]');
-    if (!metaRobots) {
-      metaRobots = document.createElement('meta');
-      metaRobots.setAttribute('name', 'robots');
-      document.head.appendChild(metaRobots);
-    }
-    metaRobots.setAttribute('content', noindex ? 'noindex, nofollow' : 'index, follow');
-
-    let metaDesc = document.head.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    if (description) {
-      metaDesc.setAttribute('content', description);
-    }
-
-    if (noindex) {
-      removeSeoLinks();
-      return;
-    }
-
-    const configuredBase = String(import.meta.env.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
-    const origin = configuredBase || window.location.origin;
-    const urlLang = getUrlLangPrefix(location.pathname);
-    const barePath = stripLangPrefix(location.pathname);
-    const canonicalPath = urlLang
-      ? barePath === '/'
-        ? `/${urlLang}`
-        : `/${urlLang}${barePath}`
-      : barePath;
-    upsertLink('canonical', `${origin}${canonicalPath}`);
-    upsertMeta('property', 'og:title', fullTitle);
-    upsertMeta('property', 'og:description', description || 'Chembros Pharma — Precision Chemistry. Reliable Partnerships. Innovative Solutions.');
-    upsertMeta('property', 'og:type', ogType || 'website');
-    upsertMeta('property', 'og:url', `${origin}${canonicalPath}`);
-    upsertMeta('property', 'og:site_name', 'Chembros Pharma');
-    if (ogImage) {
-      const fullImg = ogImage.startsWith('http') ? ogImage : `${origin}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`;
-      upsertMeta('property', 'og:image', fullImg);
-    }
-
-    const existingLd = document.head.querySelector('script[data-chembros-ld="true"]');
-    if (structuredData) {
-      const ldScript = existingLd || document.createElement('script');
-      ldScript.type = 'application/ld+json';
-      ldScript.setAttribute('data-chembros-ld', 'true');
-      ldScript.textContent = JSON.stringify(structuredData);
-      if (!existingLd) document.head.appendChild(ldScript);
-    } else if (existingLd) {
-      existingLd.remove();
-    }
-
-    SUPPORTED_LANGUAGES.forEach((l) => {
-      const href = barePath === '/' ? `${origin}/${l}` : `${origin}/${l}${barePath}`;
-      upsertLink('alternate', href, { hreflang: l });
-    });
-    upsertLink('alternate', `${origin}${barePath}`, { hreflang: 'x-default' });
-  }, [description, lang, location.pathname, noindex, ogImage, ogType, structuredData, title]);
-
-  return null;
-};
-
-export default SeoHead;
+  const tags = <>
+    <title>{fullTitle}</title>
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="description" content={summary} />
+    {!noindex && <>
+      <link rel="canonical" href={url} />
+      {SUPPORTED_LANGUAGES.map((lang) => <link key={lang} rel="alternate" hrefLang={lang} href={localized(lang)} />)}
+      <link rel="alternate" hrefLang="x-default" href={localized('en')} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={summary} />
+      <meta property="og:site_name" content={brand} />
+      <meta property="og:type" content={ogType} />
+      <meta property="og:url" content={url} />
+      <meta property="og:image" content={image} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={summary} />
+      <meta name="twitter:image" content={image} />
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify({ ...schema, url: schema.url || url }).replaceAll('<', '\\u003c')
+      }} />}
+    </>}
+  </>;
+  if (capture) {
+    capture(tags);
+    return null;
+  }
+  return createPortal(tags, document.head);
+}

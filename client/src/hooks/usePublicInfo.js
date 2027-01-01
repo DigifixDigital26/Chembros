@@ -17,6 +17,7 @@ export function useProductGroups() {
     return {
       name: getLocalizedValue(translations,currentLang,'name',name),
       description: getLocalizedValue(translations,currentLang,'description',description),
+      dimensions: image === 'compounds' ? [300, 158] : image === 'doctor' ? [191, 270] : [405, 270],
       image: '/design/'+image+'.webp',
       path: '/products?category='+slug
     };

@@ -10,7 +10,7 @@
     "seed": "node scripts/seed.js",
     "migrate:categories": "node scripts/migrateCategories.js",
     "reset-admin": "node scripts/resetAdminPassword.js",
-    "test": "node --test tests/unit.test.js tests/controllers.test.js tests/authSecurity.test.js tests/publications.test.js"
+    "test": "node --test tests/unit.test.js tests/controllers.test.js tests/authSecurity.test.js tests/publications.test.js tests/enhancements.test.js tests/production.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

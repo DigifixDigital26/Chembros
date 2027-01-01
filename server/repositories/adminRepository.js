@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { getSupabase } from '../config/db.js';
+import { createAuthClient, getSupabase } from '../config/db.js';
 import { mapSupabaseError } from '../utils/validators.js';
 
 const ADMIN_PUBLIC_COLUMNS =
@@ -14,7 +14,7 @@ const normalizeAdmin = (row, { includePassword = false } = {}) => {
     authUserId: row.auth_user_id || null,
     name: row.name,
     email: row.email,
-    role: row.role || 'admin',
+    role: row.role,
     isActive: row.is_active !== false,
     tokenVersion: Number(row.token_version ?? 0),
     lastLoginAt: row.last_login_at || null,
@@ -50,7 +50,7 @@ const hashAdminPassword = async (plainPassword) => {
 };
 
 export const verifyAdminPassword = async (candidatePassword, passwordHash) => {
-  if (typeof candidatePassword !== 'string' || !passwordHash) return false;
+  if (typeof candidatePassword !== 'string' || Buffer.byteLength(candidatePassword) > 72 || !passwordHash) return false;
   return bcrypt.compare(candidatePassword, passwordHash);
 };
 
@@ -62,11 +62,11 @@ export const verifyAdminCredentials = async (admin, candidatePassword) => {
     return verifyAdminPassword(candidatePassword, admin.password);
   }
   if (admin.authUserId) {
-    const { data, error } = await getSupabase().auth.signInWithPassword({
+    const { data, error } = await createAuthClient().auth.signInWithPassword({
       email: admin.email,
       password: candidatePassword
     });
-    return !error && Boolean(data?.user);
+    return !error && data?.user?.id === admin.authUserId;
   }
   return false;
 };

@@ -66,6 +66,7 @@ const ProductDetailsPage = () => {
 
   // Load Product
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
 
     setLoading(true);
@@ -76,7 +77,7 @@ const ProductDetailsPage = () => {
     const loadProduct = async () => {
       try {
         const { data } = await api.get(
-          `/products/slug/${encodeURIComponent(slug)}`
+          `/products/slug/${encodeURIComponent(slug)}`, { signal: controller.signal }
         );
 
         if (!active) return;
@@ -105,7 +106,7 @@ const ProductDetailsPage = () => {
           (d) => d.slug === slug
         );
 
-        if (err.response?.status === 404 && demoCandidate) {
+        if (import.meta.env.DEV && err.response?.status === 404 && demoCandidate) {
           try {
             const probe = await api.get('/products', {
               params: { limit: 1 }
@@ -131,7 +132,7 @@ const ProductDetailsPage = () => {
         }
 
         setError(
-          err.response?.status && err.response.status !== 404
+          err.response?.status !== 404
             ? t('products.loadError', {
                 defaultValue: 'Unable to load product details right now.'
               })
@@ -147,6 +148,7 @@ const ProductDetailsPage = () => {
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [slug, t]);
 
@@ -284,12 +286,12 @@ const ProductDetailsPage = () => {
     return (
       <div className="container-corporate py-20 text-center">
         <SeoHead
-          title={t('products.noResultsTitle')}
+          title={error || t('products.noResultsTitle')}
           noindex
         />
 
         <h1 className="text-2xl font-bold text-[#183153]">
-          {t('products.noResultsTitle')}
+          {error || t('products.noResultsTitle')}
         </h1>
 
         <p className="mt-2 text-sm text-[#687583]">
@@ -363,7 +365,7 @@ const ProductDetailsPage = () => {
     name,
     sku: product.sku,
     description: shortDescription || description || undefined,
-    image: activeImage || undefined,
+    image: activeImage ? new URL(activeImage, import.meta.env.VITE_PUBLIC_SITE_URL).href : undefined,
     brand: { '@type': 'Brand', name: 'Chembros Pharma' },
     category: categoryName || undefined
   };
@@ -372,7 +374,9 @@ const ProductDetailsPage = () => {
     <>
       <SeoHead
         title={`${name} (${product.sku})`}
-        description={shortDescription || description}
+        noindex={Boolean(product.isDemo)}
+        canonicalPath={'/products/' + encodeURIComponent(product.slug)}
+        description={shortDescription || description || [name, product.sku, categoryName, product.casNumber].filter(Boolean).join(' · ')}
         ogType="product"
         ogImage={activeImage}
         structuredData={productStructuredData}
@@ -428,7 +432,7 @@ const ProductDetailsPage = () => {
 
               {activeImage ? (
                 <img
-                  src={activeImage}
+                  src={activeImage} width="640" height="480"
                   alt={name}
                   loading="eager"
                   decoding="async"
@@ -457,7 +461,7 @@ const ProductDetailsPage = () => {
                     }`}
                   >
                     <img
-                      src={resolveAssetUrl(img.url)}
+                      src={resolveAssetUrl(img.url)} width="96" height="72"
                       alt=""
                       loading="lazy"
                       decoding="async"

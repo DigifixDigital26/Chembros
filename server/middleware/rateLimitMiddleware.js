@@ -2,7 +2,7 @@ import rateLimit from 'express-rate-limit';
 
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'production' ? 300 : 2000,
+  max: () => process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' ? 2000 : 300,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -14,7 +14,6 @@ export const apiLimiter = rateLimit({
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'test' ? 100 : 10,
-  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

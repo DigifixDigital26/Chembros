@@ -56,6 +56,9 @@ function Hero() {
     <section className="hero" aria-label="Highlights">
       <img
         key={image}
+        width={index === 0 ? 1280 : 1440}
+        height={index === 0 ? 960 : 323}
+        fetchpriority="high"
         className="poster"
         src={'/design/' + image}
         alt=""
@@ -251,13 +254,13 @@ export default function HomePage() {
           </h2>
 
           <div className="cb-cards">
-            {groups.map(({ name, path, image }) => (
+            {groups.map(({ name, path, dimensions, image }) => (
               <Link
                 className="cb-card"
                 key={path}
                 to={buildPath(path)}
               >
-                <img src={image} alt="" />
+                <img loading="lazy" decoding="async" width={dimensions[0]} height={dimensions[1]} src={image} alt="" />
 
                 <div className="cb-card-copy">
                   <h3>{name}</h3>
@@ -330,7 +333,7 @@ export default function HomePage() {
 
           <img
             className="cb-photo"
-            src="/images/desk 2.webp"
+            width="1200" height="900" loading="lazy" src="/images/desk 2.webp"
             alt="Rotary evaporator in the Chembros laboratory"
           />
         </section>

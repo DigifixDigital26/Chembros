@@ -22,31 +22,11 @@ const resolveApiOrigin = (apiBaseUrl) => {
   return '';
 };
 
-const resolvePublicSiteUrl = () => {
-  const configured =
-    typeof import.meta !== 'undefined' && import.meta.env
-      ? String(import.meta.env.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '')
-      : '';
-  if (configured) return configured;
-  if (typeof window !== 'undefined') {
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      return `${window.location.protocol}//${window.location.hostname}:5173`;
-    }
-    if (window.location.hostname.startsWith('admin.')) {
-      return `${window.location.protocol}//www.${window.location.hostname.slice('admin.'.length)}`;
-    }
-  }
-  return 'http://localhost:5173';
-};
-
-const rawEnvApiBaseUrl =
-  typeof import.meta !== 'undefined' && import.meta.env
-    ? import.meta.env.VITE_API_BASE_URL || ''
-    : '';
+const rawEnvApiBaseUrl = import.meta.env?.VITE_API_BASE_URL || '';
 
 const API_BASE_URL = normalizeApiBaseUrl(rawEnvApiBaseUrl);
 const API_ORIGIN = resolveApiOrigin(API_BASE_URL);
-const PUBLIC_SITE_URL = resolvePublicSiteUrl();
+const PUBLIC_SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL.replace(/\/+$/, '');
 
 let inMemoryCsrfToken = '';
 
@@ -80,7 +60,7 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const method = (config.method || 'get').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    const csrf = readCookie('chembros_csrf_token') || inMemoryCsrfToken;
+    const csrf = inMemoryCsrfToken || readCookie('chembros_csrf_token');
     if (csrf) {
       config.headers['X-CSRF-Token'] = csrf;
     }

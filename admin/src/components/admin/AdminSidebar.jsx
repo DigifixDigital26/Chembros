@@ -31,9 +31,10 @@ const AdminSidebar = ({ mobileOpen, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [logoutFailed, setLogoutFailed] = React.useState(false);
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    if (await logout()) navigate('/login', { replace: true });
+    else setLogoutFailed(true);
   };
 
   const sidebarContent = (
@@ -78,6 +79,7 @@ const AdminSidebar = ({ mobileOpen, onClose }) => {
       </nav>
 
       <div className="border-t border-white/10 p-3">
+        {logoutFailed && <p role="alert" className="p-3 text-sm">Sign-out failed. Please try again or reload this page.</p>}
         <button
           type="button"
           onClick={handleLogout}

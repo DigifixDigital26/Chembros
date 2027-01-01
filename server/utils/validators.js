@@ -93,7 +93,7 @@ export const sanitizeSearchTerm = (raw) => {
   if (!trimmed) return '';
   return trimmed
     .replace(/[%_\\]/g, (ch) => `\\${ch}`)
-    .replace(/[(),]/g, ' ')
+    .replace(/[(),"*\x00-\x1f]/g, ' ')
     .trim();
 };
 
@@ -120,10 +120,7 @@ export const mapSupabaseError = (error, fallbackMessage = 'Database operation fa
   }
   if (process.env.NODE_ENV !== 'test') {
     console.error('Supabase error:', {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint
+      code: error.code
     });
   }
   return new AppError(fallbackMessage, 500);

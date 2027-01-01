@@ -130,7 +130,7 @@ export const verifyCsrfProtection = (req, res, next) => {
 
   const a = Buffer.from(cookieToken, 'utf8');
   const b = Buffer.from(headerToken, 'utf8');
-  if (!crypto.timingSafeEqual(a, b)) {
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return next(new AppError('Invalid or missing CSRF token.', 403));
   }
 

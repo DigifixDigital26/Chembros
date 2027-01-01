@@ -18,7 +18,7 @@ export default function PublicFooter() {
             <Link to={buildPath('/')} aria-label={`${name} Home`}>
               <img
                 src="/images/chembros-logo.svg"
-                width="260"
+                width="260" loading="lazy"
                 height="40"
                 alt={name}
               />

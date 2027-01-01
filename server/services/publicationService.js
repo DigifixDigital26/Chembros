@@ -26,6 +26,15 @@ function link(value, label) {
   return value;
 }
 
+export function sanitizeBody(body) {
+  return sanitize(body, {
+    allowedTags: ['p', 'br', 'strong', 'em', 'b', 'i', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'a'],
+    allowedAttributes: { a: ['href', 'title'] },
+    allowedSchemes: ['https', 'http', 'mailto'],
+    allowProtocolRelative: false
+  });
+}
+
 export function validatePublication(kind, input) {
   function field(name, label, max, required = true) {
     const value = typeof input[name] === 'string' ? input[name].trim() : '';
@@ -38,12 +47,7 @@ export function validatePublication(kind, input) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
     invalid('Use lowercase letters, digits and single hyphens for the slug.');
   const summary = field('summary', 'Summary', 1000);
-  const body = sanitize(field('body', 'Body', 100000), {
-    allowedTags: ['p', 'br', 'strong', 'em', 'b', 'i', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'a'],
-    allowedAttributes: { a: ['href', 'title'] },
-    allowedSchemes: ['https', 'http', 'mailto'],
-    allowProtocolRelative: false
-  });
+  const body = sanitizeBody(field('body', 'Body', 100000));
   if (
     !sanitize(body, { allowedTags: [] })
       .replace(/&nbsp;/g, ' ')

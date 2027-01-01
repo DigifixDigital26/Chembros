@@ -2,11 +2,12 @@ import multer from 'multer';
 import AppError from '../utils/AppError.js';
 
 export const notFoundHandler = (req, res, next) => {
-  next(new AppError(`Endpoint not found: ${req.method} ${req.originalUrl}`, 404));
+  next(new AppError('Endpoint not found.', 404));
 };
 
 export const errorHandler = (err, req, res, next) => {
-  const isProd = process.env.NODE_ENV === 'production';
+  if (res.headersSent) return next(err);
+  const isProd = !['development', 'test'].includes(process.env.NODE_ENV);
   const isDev = process.env.NODE_ENV === 'development';
 
   let statusCode = 500;
@@ -33,22 +34,23 @@ export const errorHandler = (err, req, res, next) => {
     message = 'A record with this unique value already exists.';
   } else if (err instanceof AppError) {
     statusCode = err.statusCode;
-    message = err.message;
-    errors = err.errors;
+    if (!isProd || statusCode < 500 || statusCode === 503) {
+      message = err.message;
+      errors = err.errors;
+    }
   } else if (err.statusCode && err.statusCode < 500) {
     statusCode = err.statusCode;
-    message = err.message;
+    message = statusCode === 413 ? 'Request too large.' : 'Invalid request.';
   } else if (!isProd && err.message) {
     message = err.message;
   }
 
   if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
     console.error('Server error:', {
-      message: err.message,
-      name: err.name,
-      path: req.originalUrl,
+      statusCode,
+      path: req.route?.path,
       method: req.method,
-      ...(isDev ? { stack: err.stack } : {})
+      ...(isDev ? { stack: err.stack, message: err.message } : {})
     });
   }
 

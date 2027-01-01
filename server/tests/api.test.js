@@ -1,15 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import 'dotenv/config';
 import { validateEnv } from '../config/env.js';
 import connectDB, { getSupabase } from '../config/db.js';
 import { createApp } from '../app.js';
 import adminRepository from '../repositories/adminRepository.js';
 
+import emailService from '../services/emailService.js';
+
+// This suite writes fixture accounts and deletes records. Never load the app's .env here.
+if (!process.env.TEST_SUPABASE_URL || !process.env.TEST_SUPABASE_SECRET_KEY) {
+  throw new Error('Use a disposable TEST_SUPABASE_URL and TEST_SUPABASE_SECRET_KEY for the integration suite.');
+}
+process.env.SUPABASE_URL = process.env.TEST_SUPABASE_URL;
+process.env.SUPABASE_SECRET_KEY = process.env.TEST_SUPABASE_SECRET_KEY;
+
+let code;
+emailService.sendAdminOtpEmail = async ({ otp }) => { code = otp; return { success: true }; };
+emailService.sendLoginAlertEmail = async () => ({ success: true });
+
 let server;
 let baseUrl;
 let adminCookie = '';
 let csrfToken = '';
+let createdAdminId;
 let createdCategoryId;
 let createdProductId;
 let createdInquiryId;
@@ -31,14 +44,14 @@ test.before(async () => {
   await connectDB();
 
   const existingAdmin = await adminRepository.findByEmail('testadmin@chembrospharma.example');
-  if (!existingAdmin) {
-    await adminRepository.create({
-      name: 'Test Admin',
-      email: 'testadmin@chembrospharma.example',
-      password: 'StrongPassword123!',
-      role: 'super_admin'
-    });
-  }
+  if (existingAdmin) throw new Error('Test admin already exists. Use a clean disposable project.');
+  const admin = await adminRepository.create({
+    name: 'Test Admin',
+    email: 'testadmin@chembrospharma.example',
+    password: 'StrongPassword123!',
+    role: 'super_admin'
+  });
+  createdAdminId = admin.id;
 
   const app = createApp();
   await new Promise((resolve) => {
@@ -56,7 +69,7 @@ test.after(async () => {
     if (createdInquiryId) await supabase.from('enquiries').delete().eq('id', createdInquiryId);
     if (createdProductId) await supabase.from('Product').delete().eq('id', createdProductId);
     if (createdCategoryId) await supabase.from('Category').delete().eq('id', createdCategoryId);
-    await supabase.from('profiles').delete().eq('email', 'testadmin@chembrospharma.example');
+    if (createdAdminId) await supabase.from('profiles').delete().eq('id', createdAdminId);
   } catch {
     // Ignore cleanup errors if DB was not initialized
   }
@@ -93,8 +106,14 @@ test('Admin authentication uses HttpOnly cookie + CSRF protection and guards pro
   assert.equal(loginRes.status, 200);
   const loginData = await loginRes.json();
   assert.ok(loginData.csrfToken);
-  csrfToken = loginData.csrfToken;
-  adminCookie = extractCookies(loginRes);
+  const verified = await fetch(baseUrl + '/api/auth/verify-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: extractCookies(loginRes), 'X-CSRF-Token': loginData.csrfToken },
+    body: JSON.stringify({ otp: code })
+  });
+  assert.equal(verified.status, 200);
+  csrfToken = (await verified.json()).csrfToken;
+  adminCookie = extractCookies(verified);
   assert.match(adminCookie, /chembros_admin_jwt=/);
 
   const meRes = await fetch(`${baseUrl}/api/auth/me`, {
@@ -154,7 +173,7 @@ test('Product CRUD, stock calculations, and dashboard statistics work end-to-end
   const form = new FormData();
   form.append('sku', 'CB-TEST-001');
   form.append('category', createdCategoryId);
-  form.append('casNumber', '125995-03-1');
+  form.append('casNumber', '50-78-2');
   form.append('molecularFormula', 'C33H33FN2O4');
   form.append('molecularWeight', '540.63 g/mol');
   form.append('purity', '>= 98.5%');
@@ -210,6 +229,7 @@ test('Enquiries store privately, require auth for view/attachment/delete, and di
   const pdfHeader = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
   const form = new FormData();
   form.append('type', 'quote');
+  form.append('privacyConsent', 'true');
   form.append('fullName', 'Dr. Elena Vance');
   form.append('companyName', 'Nordic Pharma R&D');
   form.append('email', 'elena@nordicpharma.example');

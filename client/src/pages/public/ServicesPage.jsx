@@ -28,7 +28,7 @@ export default function ServicesPage() {
  {DIVISIONS.map(d=>{
   const {title,shortTitle,subtitle}=d.translations[currentLang] || d.translations.en;
   return <Link key={d.key} className="cb-card cb-card-copy" to={buildPath(d.route)}>
-    <h3>{title}</h3><p>{subtitle}</p><span>{shortTitle} <ArrowRight size={15}/></span>
+    <h2>{title}</h2><p>{subtitle}</p><span>{shortTitle} <ArrowRight size={15}/></span>
   </Link>
  })}
  </div>
@@ -53,7 +53,7 @@ export default function ServicesPage() {
    <ul>{deliverables.map(text=><li key={text}><CircleCheck size={16}/>{text}</li>)}</ul>
    <Action to={'/contact?subject=Quote&service='+encodeURIComponent(title)}>Enquire About This Division</Action>
   </div>
-  <div className="cb-frame"><img src={photo?'/design/'+photo+'.webp':service.image.url} alt=""/></div>
+  <div className="cb-frame"><img loading="lazy" decoding="async" width={photo === "doctor" ? 191 : photo === "research" ? 1280 : 405} height={photo === "research" ? 960 : 270} src={photo?'/design/'+photo+'.webp':service.image.url} alt=""/></div>
  </div>
  </section>
  })}

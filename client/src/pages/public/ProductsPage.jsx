@@ -34,7 +34,7 @@ const FilterAccordion = ({ title, defaultOpen = false, children }) => {
 };
 
 const ProductsPage = () => {
-  const { categories = [] } = useSite();
+  const { categories = [], loading: categoriesLoading } = useSite();
   const { currentLang, buildPath } = useLocalizedPath();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -77,11 +77,12 @@ const ProductsPage = () => {
 
   const backendSort = sort === 'name_asc' ? 'name_asc' : sort === 'newest' ? 'newest' : 'newest';
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (signal) => {
     setLoading(true);
     setApiError('');
     try {
       const { data } = await api.get('/products', {
+        signal,
         params: {
           search: search || undefined,
           category: category || undefined,
@@ -92,6 +93,7 @@ const ProductsPage = () => {
           lang: currentLang
         }
       });
+      if (signal?.aborted) return;
       const dbProducts = data.products || [];
       const dbTotal = data.pagination?.total ?? 0;
       setProducts(dbProducts);
@@ -103,16 +105,19 @@ const ProductsPage = () => {
         }
       );
     } catch (err) {
+      if (signal?.aborted) return;
       setProducts([]);
       setPagination({ total: 0, page: 1, pages: 1 });
       setApiError(err.response?.data?.message || 'Unable to load products right now. Please try again shortly.');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [search, category, stockStatus, backendSort, page, currentLang]);
 
   useEffect(() => {
-    fetchProducts();
+    const controller = new AbortController();
+    fetchProducts(controller.signal);
+    return () => controller.abort();
   }, [fetchProducts]);
 
   const updateParam = (key, value) => {
@@ -358,8 +363,14 @@ const ProductsPage = () => {
   return (
     <>
       <SeoHead
-        title={activeCategoryName ? `${activeCategoryName} | Products` : 'Products Catalog | Chembros Pharma'}
-        description="Browse research chemicals, API intermediates, pharmaceutical impurities, fluorescent dyes and specialty chemicals."
+        title={(activeCategoryName ? activeCategoryName + ' | Products' : 'Products Catalog') + (page > 1 ? ' | Page ' + page : '')}
+        description={activeCategoryName
+          ? 'Browse ' + activeCategoryName + ' from Chembros Pharma. View compound specifications, pack sizes and availability.'
+          : 'Browse research chemicals, API intermediates, pharmaceutical impurities, fluorescent dyes and specialty chemicals.'}
+        noindex={Boolean(search || stockStatus || apiError || (category && !categoriesLoading && !activeCategoryObj) || (!loading && page > 1 && page > pagination.pages))}
+        canonicalPath={'/products' + (activeCategoryObj || page > 1 ? '?' + [
+          activeCategoryObj && 'category=' + encodeURIComponent(activeCategoryObj.slug), page > 1 && 'page=' + page
+        ].filter(Boolean).join('&') : '')}
       />
 
       {/* Breadcrumb Bar */}
@@ -472,7 +483,7 @@ const ProductsPage = () => {
               ) : apiError ? (
                 <div className="rounded border border-[#D4DBE4] bg-[#F1F4F8] p-8 text-center">
                   <p className="text-sm font-medium text-[#1B2A41]">{apiError}</p>
-                  <button type="button" onClick={fetchProducts} className="btn-public-navy mt-4 text-xs">
+                  <button type="button" onClick={() => fetchProducts()} className="btn-public-navy mt-4 text-xs">
                     Retry
                   </button>
                 </div>

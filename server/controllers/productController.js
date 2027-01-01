@@ -57,8 +57,10 @@ const sanitizePublicProduct = (product) => {
     if (doc.approved === false) return {};
     return doc;
   };
+  const { createdBy, updatedBy, minStockLevel, quantity, relatedProductIds, price, ...visible } = product;
   return {
-    ...product,
+    ...visible,
+    price: product.showPrice ? price : null,
     technicalDataSheet: filterDoc(product.technicalDataSheet),
     safetyDataSheet: filterDoc(product.safetyDataSheet),
     coaDocument: filterDoc(product.coaDocument),
@@ -384,6 +386,46 @@ export const createProduct = async (req, res, next) => {
     const categoryExists = await categoryRepository.findById(parsedCategoryId);
     if (!categoryExists) return next(new AppError('Selected category does not exist.', 400));
 
+    const quantity = Number(req.body.quantity ?? 0);
+    if (!Number.isFinite(quantity) || quantity < 0) {
+      return next(new AppError('Quantity cannot be negative.', 400));
+    }
+
+    const defaultThreshold = getDefaultLowStockThreshold();
+    const minStockLevel =
+      req.body.minStockLevel === undefined || req.body.minStockLevel === ''
+        ? defaultThreshold
+        : Number(req.body.minStockLevel);
+    if (!Number.isFinite(minStockLevel) || minStockLevel < 0) {
+      return next(new AppError('Minimum stock level cannot be negative.', 400));
+    }
+
+    let price = null;
+    if (req.body.price !== undefined && req.body.price !== '' && req.body.price !== null) {
+      const parsedPrice = Number(req.body.price);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        return next(new AppError('Price cannot be negative.', 400));
+      }
+      price = parsedPrice;
+    }
+
+    const rawPackSizes = parseJsonField(req.body.packSizes, ['10 mg', '25 mg', '50 mg', '100 mg']);
+    const packSizes = Array.isArray(rawPackSizes)
+      ? rawPackSizes.map((s) => String(s).trim().slice(0, 40)).filter(Boolean).slice(0, 20)
+      : ['10 mg', '25 mg', '50 mg', '100 mg'];
+
+    const pubchemCid = parsePubchemCid(req.body.pubchemCid);
+    const smiles = validateSmiles(req.body.smiles);
+    const whatWeOffer = sanitizeWhatWeOffer(req.body.whatWeOffer);
+    const availabilityStatus = ['in_stock', 'made_to_order'].includes(req.body.availabilityStatus)
+      ? req.body.availabilityStatus
+      : 'made_to_order';
+    const leadTime = String(req.body.leadTime || '').trim().slice(0, 120);
+    const rawRelatedIds = parseJsonField(req.body.relatedProductIds, []);
+    const relatedProductIds = Array.isArray(rawRelatedIds)
+      ? rawRelatedIds.map((id) => String(id).trim()).filter((id) => isValidRecordId(id)).slice(0, 10)
+      : [];
+
     const images = [];
     if (req.files?.images?.length) {
       for (const file of req.files.images) {
@@ -424,46 +466,6 @@ export const createProduct = async (req, res, next) => {
       const nmr = await uploadBuffer(req.files.nmrReport[0], 'products/documents', 'raw');
       nmrReport = { url: nmr.url, filename: nmr.filename, approved: parseApprovedFlag(req.body.nmrApproved, true) };
     }
-
-    const quantity = Number(req.body.quantity ?? 0);
-    if (!Number.isFinite(quantity) || quantity < 0) {
-      return next(new AppError('Quantity cannot be negative.', 400));
-    }
-
-    const defaultThreshold = getDefaultLowStockThreshold();
-    const minStockLevel =
-      req.body.minStockLevel === undefined || req.body.minStockLevel === ''
-        ? defaultThreshold
-        : Number(req.body.minStockLevel);
-    if (!Number.isFinite(minStockLevel) || minStockLevel < 0) {
-      return next(new AppError('Minimum stock level cannot be negative.', 400));
-    }
-
-    let price = null;
-    if (req.body.price !== undefined && req.body.price !== '' && req.body.price !== null) {
-      const parsedPrice = Number(req.body.price);
-      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-        return next(new AppError('Price cannot be negative.', 400));
-      }
-      price = parsedPrice;
-    }
-
-    const rawPackSizes = parseJsonField(req.body.packSizes, ['10 mg', '25 mg', '50 mg', '100 mg']);
-    const packSizes = Array.isArray(rawPackSizes)
-      ? rawPackSizes.map((s) => String(s).trim().slice(0, 40)).filter(Boolean).slice(0, 20)
-      : ['10 mg', '25 mg', '50 mg', '100 mg'];
-
-    const pubchemCid = parsePubchemCid(req.body.pubchemCid);
-    const smiles = validateSmiles(req.body.smiles);
-    const whatWeOffer = sanitizeWhatWeOffer(req.body.whatWeOffer);
-    const availabilityStatus = ['in_stock', 'made_to_order'].includes(req.body.availabilityStatus)
-      ? req.body.availabilityStatus
-      : 'made_to_order';
-    const leadTime = String(req.body.leadTime || '').trim().slice(0, 120);
-    const rawRelatedIds = parseJsonField(req.body.relatedProductIds, []);
-    const relatedProductIds = Array.isArray(rawRelatedIds)
-      ? rawRelatedIds.map((id) => String(id).trim()).filter((id) => isValidRecordId(id)).slice(0, 10)
-      : [];
 
     const product = await productRepository.create({
       sku,
@@ -626,11 +628,13 @@ export const updateProduct = async (req, res, next) => {
       updates.minStockLevel = minQty;
     }
 
+    const obsolete = [];
     let nextImages = [...(product.images || [])];
     if (req.body.existingImages !== undefined) {
-      const requestedKept = parseJsonField(req.body.existingImages, []);
+      const requestedKept = parseJsonField(req.body.existingImages, null);
+      if (!Array.isArray(requestedKept)) throw new AppError('Invalid image selection.', 400);
       const requestedUrls = new Set(
-        Array.isArray(requestedKept) ? requestedKept.map((img) => String(img?.url || '')) : []
+        requestedKept.map((img) => String(img?.url || ''))
       );
 
       const verifiedKept = [];
@@ -638,7 +642,7 @@ export const updateProduct = async (req, res, next) => {
         if (requestedUrls.has(oldImg.url)) {
           verifiedKept.push(oldImg);
         } else {
-          await deleteStoredAsset({ url: oldImg.url });
+          obsolete.push(oldImg);
         }
       }
       nextImages = verifiedKept;
@@ -670,11 +674,11 @@ export const updateProduct = async (req, res, next) => {
     for (const { field, removeKey, approvedKey } of docSpecs) {
       const currentDoc = product[field];
       if (req.body[removeKey] === 'true' && currentDoc?.url) {
-        await deleteStoredAsset({ url: currentDoc.url });
+        obsolete.push(currentDoc);
         updates[field] = {};
       } else if (req.files?.[field]?.[0]) {
         if (currentDoc?.url) {
-          await deleteStoredAsset({ url: currentDoc.url });
+          obsolete.push(currentDoc);
         }
         const uploadedDoc = await uploadBuffer(req.files[field][0], 'products/documents', 'raw');
         updates[field] = {
@@ -692,6 +696,7 @@ export const updateProduct = async (req, res, next) => {
 
     updates.updatedBy = req.admin.id;
     const populated = await productRepository.updateById(product.id, updates);
+    if (populated) await Promise.all(obsolete.map(({ url }) => deleteStoredAsset({ url })));
 
     return res.json({
       success: true,
@@ -715,7 +720,7 @@ export const updateProductStatus = async (req, res, next) => {
       updates.status = req.body.status;
     }
     if (req.body.isFeatured !== undefined) {
-      updates.isFeatured = Boolean(req.body.isFeatured);
+      updates.isFeatured = req.body.isFeatured === true || req.body.isFeatured === 'true';
     }
 
     const updated = await productRepository.updateById(product.id, updates);
@@ -737,6 +742,7 @@ export const deleteProduct = async (req, res, next) => {
       return next(new AppError('Product not found.', 404));
     }
 
+    await productRepository.deleteById(product.id);
     for (const img of product.images || []) {
       await deleteStoredAsset({ url: img.url });
     }
@@ -745,8 +751,6 @@ export const deleteProduct = async (req, res, next) => {
         await deleteStoredAsset({ url: product[docField].url });
       }
     }
-
-    await productRepository.deleteById(product.id);
 
     return res.json({
       success: true,

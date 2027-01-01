@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
+import sharp from 'sharp';
 import { validateEnv } from '../config/env.js';
 import { createApp } from '../app.js';
 import adminRepository from '../repositories/adminRepository.js';
@@ -285,7 +286,7 @@ test('End-to-end HTTP controller suite verifies Auth, Product CRUD, Stock Calcul
     assert.match(cookieHeader, /chembros_admin_jwt=/);
 
     // 2. Create 3 products (in_stock: 10, low_stock: 5, out_of_stock: 0)
-    const validPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+    const validPng = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'white' } }).png().toBuffer();
     const form1 = new FormData();
     form1.append('sku', 'CB-101');
     form1.append('category', categoryDoc._id);
@@ -394,6 +395,7 @@ test('End-to-end HTTP controller suite verifies Auth, Product CRUD, Stock Calcul
     // 6. Enquiry submission -> admin view & attachment download -> delete
     const inqForm = new FormData();
     inqForm.append('type', 'quote');
+    inqForm.append('privacyConsent', 'true');
     inqForm.append('fullName', 'Dr. Arjun Mehta');
     inqForm.append('email', 'arjun@biolab.in');
     inqForm.append('product', prod1._id);

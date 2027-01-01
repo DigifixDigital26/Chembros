@@ -70,12 +70,12 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await api.post('/auth/logout');
-    } catch {
-      // Proceed with local sign-out regardless of network state
-    } finally {
-      setCsrfToken('');
-      setAdmin(null);
+    } catch (error) {
+      if (error.response?.status !== 401) return false;
     }
+    setCsrfToken('');
+    setAdmin(null);
+    return true;
   };
 
   return (

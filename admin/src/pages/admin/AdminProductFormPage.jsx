@@ -72,23 +72,15 @@ const AdminProductFormPage = () => {
       .then(({ data }) => {
         const list = data.categories || [];
         setCategories(list);
-        if (!isEditing && list.length > 0) {
-          setForm((prev) => ({ ...prev, category: prev.category || list[0]._id }));
+        if (!isEditing) {
+          setForm((prev) => ({
+            ...prev,
+            category: prev.category || list[0]?._id || '',
+            minStockLevel: data.lowStockThreshold ?? prev.minStockLevel
+          }));
         }
       })
       .catch(() => {});
-
-    if (!isEditing) {
-      api
-        .get('/admin/inventory/dashboard')
-        .then(({ data }) => {
-          const threshold = data?.stats?.lowStockThreshold;
-          if (Number.isInteger(threshold) && threshold >= 0) {
-            setForm((prev) => ({ ...prev, minStockLevel: threshold }));
-          }
-        })
-        .catch(() => {});
-    }
 
     api
       .get('/admin/products', { params: { limit: 100 } })

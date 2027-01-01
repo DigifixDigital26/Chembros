@@ -8,7 +8,6 @@ const WhatsAppButton = () => {
   );
 
   if (!WHATSAPP_NUMBER) {
-    console.error('WhatsApp number is missing from environment variables');
     return null;
   }
 

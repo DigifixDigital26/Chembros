@@ -67,7 +67,7 @@ export default function Compound({ product }) {
     <article className="card">
       <Link to={to}>
         {src ? (
-          <img className="pic" src={src} alt={name + ' structure'} />
+          <img className="pic" width="320" height="200" loading="lazy" decoding="async" src={src} alt={name + ' structure'} />
         ) : (
           <span className="pic">{product.sku}</span>
         )}

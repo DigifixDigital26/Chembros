@@ -155,14 +155,22 @@ const applyProductSearch = (query, searchTerm, matchingCategoryIds = [], { inclu
   return query.or(orParts.join(','));
 };
 
+// Use the exact count so a custom PostgREST row cap cannot silently truncate results.
+async function productRows(fields, activeOnly) {
+  const items = [];
+  for (;;) {
+    let query = getSupabase().from('Product').select(fields, { count: 'exact' });
+    if (activeOnly) query = query.eq('status', 'active');
+    const { data, error, count } = await query.order('id').range(items.length, items.length + 499);
+    if (error) throw mapSupabaseError(error, 'Failed to load product records.');
+    items.push(...data);
+    if (!data.length || (count == null ? data.length < 500 : items.length >= count)) return items;
+  }
+}
+
 const productRepository = {
   async countByCategory({ activeOnly = false } = {}) {
-    let query = getSupabase().from('Product').select('category_id');
-    if (activeOnly) {
-      query = query.eq('status', 'active');
-    }
-    const { data, error } = await query;
-    if (error) throw mapSupabaseError(error, 'Failed to count products by category.');
+    const data = await productRows('category_id', activeOnly);
 
     const map = new Map();
     for (const row of data || []) {
@@ -394,27 +402,25 @@ const productRepository = {
     return collected;
   },
 
-  async findPublishedForSitemap() {
-    const { data, error } = await getSupabase()
-      .from('Product')
-      .select('slug, updated_at')
-      .eq('status', 'active')
-      .order('updated_at', { ascending: false });
+  async isPublicDocument(url) {
+    const columns = ['technical_data_sheet', 'safety_data_sheet', 'coa_document', 'hplc_report', 'nmr_report'];
+    // The upload route accepts only generated filenames, never arbitrary filter syntax.
+    if (!/^\/uploads\/products\/documents\/[\w.-]+\.pdf$/.test(url)) return false;
+    const { data, error } = await getSupabase().from('Product')
+      .select(columns.join(',')).eq('status', 'active')
+      .or(columns.map((column) => column + '->>url.eq.' + url).join(','));
+    if (error) throw mapSupabaseError(error);
+    return data.some((row) => columns.some((column) =>
+      row[column]?.url === url && row[column].approved !== false));
+  },
 
-    if (error) throw mapSupabaseError(error, 'Failed to load sitemap products.');
-    return (data || []).map((row) => ({
-      slug: row.slug,
-      updatedAt: row.updated_at
-    }));
+  async findPublishedForSitemap() {
+    return productRows('slug, updatedAt:updated_at, categoryId:category_id', true);
   },
 
   async findAllForStockStats() {
-    const { data, error } = await getSupabase()
-      .from('Product')
-      .select('quantity, min_stock_level');
-
-    if (error) throw mapSupabaseError(error, 'Failed to compute stock statistics.');
-    return (data || []).map((row) => ({
+    const data = await productRows('quantity, min_stock_level');
+    return data.map((row) => ({
       quantity: row.quantity,
       minStockLevel: row.min_stock_level
     }));

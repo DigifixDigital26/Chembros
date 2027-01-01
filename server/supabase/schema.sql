@@ -1,6 +1,5 @@
 -- Chembros Pharma: Supabase PostgreSQL Schema, Indexes, Grants & RLS Policies
--- Safe & idempotent: preserves existing tables and data.
--- Run this in the Supabase SQL Editor before starting the migrated backend.
+-- Fresh installations only. Apply migrations in chronological order after this file.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -35,13 +34,13 @@ CREATE TABLE IF NOT EXISTS public."Category" (
   slug VARCHAR(180) NOT NULL UNIQUE,
   translations JSONB NOT NULL DEFAULT '{"en":{"name":"","description":""},"fr":{"name":"","description":""},"zh":{"name":"","description":""}}'::jsonb,
   image JSONB NOT NULL DEFAULT '{"url":""}'::jsonb,
-  "displayOrder" INTEGER NOT NULL DEFAULT 0,
-  "isActive" BOOLEAN NOT NULL DEFAULT TRUE,
-  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_category_active_order ON public."Category" ("isActive", "displayOrder");
+CREATE INDEX IF NOT EXISTS idx_category_active_order ON public."Category" (is_active, display_order);
 
 -- ============================================================================
 -- 3. PRODUCT TABLE
@@ -50,77 +49,77 @@ CREATE TABLE IF NOT EXISTS public."Product" (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sku VARCHAR(80) NOT NULL UNIQUE,
   slug VARCHAR(180) NOT NULL UNIQUE,
-  category UUID NOT NULL REFERENCES public."Category"(id) ON DELETE RESTRICT,
+  category_id UUID NOT NULL REFERENCES public."Category"(id) ON DELETE RESTRICT,
   translations JSONB NOT NULL DEFAULT '{"en":{"name":"","shortDescription":"","description":"","specifications":[]},"fr":{"name":"","shortDescription":"","description":"","specifications":[]},"zh":{"name":"","shortDescription":"","description":"","specifications":[]}}'::jsonb,
-  "casNumber" VARCHAR(80) NOT NULL DEFAULT '',
-  "pubchemCid" BIGINT NULL CHECK ("pubchemCid" IS NULL OR "pubchemCid" >= 1),
+  cas_number VARCHAR(80) NOT NULL DEFAULT '',
+  pubchem_cid BIGINT NULL CHECK (pubchem_cid IS NULL OR pubchem_cid >= 1),
   smiles VARCHAR(2000) NOT NULL DEFAULT '',
-  "molecularFormula" VARCHAR(120) NOT NULL DEFAULT '',
-  "molecularWeight" VARCHAR(80) NOT NULL DEFAULT '',
-  "whatWeOffer" VARCHAR(4000) NOT NULL DEFAULT '',
+  molecular_formula VARCHAR(120) NOT NULL DEFAULT '',
+  molecular_weight VARCHAR(80) NOT NULL DEFAULT '',
+  what_we_offer VARCHAR(4000) NOT NULL DEFAULT '',
   purity VARCHAR(120) NOT NULL DEFAULT '',
   appearance VARCHAR(160) NOT NULL DEFAULT '',
-  "storageCondition" VARCHAR(200) NOT NULL DEFAULT '',
-  "packSizes" JSONB NOT NULL DEFAULT '["10 mg","25 mg","50 mg","100 mg"]'::jsonb,
+  storage_condition VARCHAR(200) NOT NULL DEFAULT '',
+  pack_sizes JSONB NOT NULL DEFAULT '["10 mg","25 mg","50 mg","100 mg"]'::jsonb,
   images JSONB NOT NULL DEFAULT '[]'::jsonb,
   price NUMERIC(12, 2) NULL CHECK (price IS NULL OR price >= 0),
   currency VARCHAR(12) NOT NULL DEFAULT 'USD',
-  "showPrice" BOOLEAN NOT NULL DEFAULT FALSE,
+  show_price BOOLEAN NOT NULL DEFAULT FALSE,
   quantity INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0),
-  "minStockLevel" INTEGER NOT NULL DEFAULT 5 CHECK ("minStockLevel" >= 0),
-  "stockStatus" VARCHAR(20) NOT NULL DEFAULT 'out_of_stock' CHECK ("stockStatus" IN ('in_stock', 'low_stock', 'out_of_stock')),
-  "technicalDataSheet" JSONB NOT NULL DEFAULT '{}'::jsonb,
-  "safetyDataSheet" JSONB NOT NULL DEFAULT '{}'::jsonb,
+  min_stock_level INTEGER NOT NULL DEFAULT 5 CHECK (min_stock_level >= 0),
+  stock_status VARCHAR(20) NOT NULL DEFAULT 'out_of_stock' CHECK (stock_status IN ('in_stock', 'low_stock', 'out_of_stock')),
+  technical_data_sheet JSONB NOT NULL DEFAULT '{}'::jsonb,
+  safety_data_sheet JSONB NOT NULL DEFAULT '{}'::jsonb,
   status VARCHAR(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('active', 'draft', 'archived')),
-  "isFeatured" BOOLEAN NOT NULL DEFAULT FALSE,
-  "createdBy" BIGINT NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
-  "updatedBy" BIGINT NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
-  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  created_by BIGINT NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
+  updated_by BIGINT NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_product_category ON public."Product" (category);
+CREATE INDEX IF NOT EXISTS idx_product_category ON public."Product" (category_id);
 CREATE INDEX IF NOT EXISTS idx_product_status ON public."Product" (status);
-CREATE INDEX IF NOT EXISTS idx_product_stock_status ON public."Product" ("stockStatus");
-CREATE INDEX IF NOT EXISTS idx_product_featured ON public."Product" ("isFeatured");
-CREATE INDEX IF NOT EXISTS idx_product_cas_number ON public."Product" ("casNumber");
-CREATE INDEX IF NOT EXISTS idx_product_pubchem_cid ON public."Product" ("pubchemCid");
-CREATE INDEX IF NOT EXISTS idx_product_molecular_formula ON public."Product" ("molecularFormula");
+CREATE INDEX IF NOT EXISTS idx_product_stock_status ON public."Product" (stock_status);
+CREATE INDEX IF NOT EXISTS idx_product_featured ON public."Product" (is_featured);
+CREATE INDEX IF NOT EXISTS idx_product_cas_number ON public."Product" (cas_number);
+CREATE INDEX IF NOT EXISTS idx_product_pubchem_cid ON public."Product" (pubchem_cid);
+CREATE INDEX IF NOT EXISTS idx_product_molecular_formula ON public."Product" (molecular_formula);
 
 -- ============================================================================
 -- 4. INQUIRY TABLE
 -- ============================================================================
-CREATE TABLE IF NOT EXISTS public."Inquiry" (
+CREATE TABLE IF NOT EXISTS public.enquiries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  "inquiryNumber" VARCHAR(40) NOT NULL UNIQUE,
+  inquiry_number VARCHAR(40) NOT NULL UNIQUE,
   type VARCHAR(20) NOT NULL CHECK (type IN ('contact', 'quote')),
-  status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_review', 'quoted', 'closed')),
-  "serviceCategory" VARCHAR(160) NOT NULL DEFAULT '',
-  "fullName" VARCHAR(150) NOT NULL,
-  "companyName" VARCHAR(180) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_review', 'quoted', 'closed', 'in_progress', 'replied')),
+  service_category VARCHAR(160) NOT NULL DEFAULT '',
+  full_name VARCHAR(150) NOT NULL,
+  company_name VARCHAR(180) NOT NULL DEFAULT '',
   email VARCHAR(255) NOT NULL,
   country VARCHAR(120) NOT NULL DEFAULT '',
   phone VARCHAR(40) NOT NULL DEFAULT '',
   subject VARCHAR(250) NOT NULL DEFAULT '',
-  product UUID NULL REFERENCES public."Product"(id) ON DELETE SET NULL,
-  "productName" VARCHAR(250) NOT NULL DEFAULT '',
-  "casNumber" VARCHAR(80) NOT NULL DEFAULT '',
-  "requiredQuantity" VARCHAR(120) NOT NULL DEFAULT '',
-  "targetPurity" VARCHAR(120) NOT NULL DEFAULT '',
-  "projectRequirements" VARCHAR(4000) NOT NULL DEFAULT '',
+  product_id UUID NULL REFERENCES public."Product"(id) ON DELETE SET NULL,
+  product_name VARCHAR(250) NOT NULL DEFAULT '',
+  cas_number VARCHAR(80) NOT NULL DEFAULT '',
+  required_quantity VARCHAR(120) NOT NULL DEFAULT '',
+  target_purity VARCHAR(120) NOT NULL DEFAULT '',
+  project_requirements VARCHAR(4000) NOT NULL DEFAULT '',
   message VARCHAR(4000) NOT NULL DEFAULT '',
-  "ndaRequested" BOOLEAN NOT NULL DEFAULT FALSE,
-  "privacyConsent" BOOLEAN NOT NULL DEFAULT FALSE,
+  nda_requested BOOLEAN NOT NULL DEFAULT FALSE,
+  privacy_consent BOOLEAN NOT NULL DEFAULT FALSE,
   attachment JSONB NOT NULL DEFAULT '{}'::jsonb,
   language VARCHAR(5) NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'fr', 'zh')),
-  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_inquiry_type ON public."Inquiry" (type);
-CREATE INDEX IF NOT EXISTS idx_inquiry_status ON public."Inquiry" (status);
-CREATE INDEX IF NOT EXISTS idx_inquiry_product ON public."Inquiry" (product);
-CREATE INDEX IF NOT EXISTS idx_inquiry_created_at ON public."Inquiry" ("createdAt" DESC);
+CREATE INDEX IF NOT EXISTS idx_inquiry_type ON public.enquiries (type);
+CREATE INDEX IF NOT EXISTS idx_inquiry_status ON public.enquiries (status);
+CREATE INDEX IF NOT EXISTS idx_inquiry_product ON public.enquiries (product_id);
+CREATE INDEX IF NOT EXISTS idx_inquiry_created_at ON public.enquiries (created_at DESC);
 
 -- ============================================================================
 -- 5. AUTOMATIC updatedAt TRIGGER
@@ -128,7 +127,7 @@ CREATE INDEX IF NOT EXISTS idx_inquiry_created_at ON public."Inquiry" ("createdA
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
-  NEW."updatedAt" = NOW();
+  NEW.updated_at = NOW();
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -141,8 +140,8 @@ DROP TRIGGER IF EXISTS trg_product_updated_at ON public."Product";
 CREATE TRIGGER trg_product_updated_at BEFORE UPDATE ON public."Product"
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
-DROP TRIGGER IF EXISTS trg_inquiry_updated_at ON public."Inquiry";
-CREATE TRIGGER trg_inquiry_updated_at BEFORE UPDATE ON public."Inquiry"
+DROP TRIGGER IF EXISTS trg_inquiry_updated_at ON public.enquiries;
+CREATE TRIGGER trg_inquiry_updated_at BEFORE UPDATE ON public.enquiries
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- ============================================================================
@@ -154,7 +153,7 @@ GRANT USAGE ON SCHEMA public TO service_role, anon, authenticated;
 GRANT ALL PRIVILEGES ON TABLE public.profiles TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public."Category" TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public."Product" TO service_role;
-GRANT ALL PRIVILEGES ON TABLE public."Inquiry" TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.enquiries TO service_role;
 
 -- ============================================================================
 -- 4B. ADMIN OTP & PASSWORD RESET TABLES
@@ -194,47 +193,10 @@ ALTER TABLE public.admin_password_resets ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "No public access to admin_otps" ON public.admin_otps;
 DROP POLICY IF EXISTS "No public access to admin_password_resets" ON public.admin_password_resets;
 
--- Public/authenticated API roles: read-only on Category & Product (enforced by RLS)
-REVOKE ALL ON TABLE public.profiles FROM anon, authenticated;
-REVOKE ALL ON TABLE public."Category" FROM anon, authenticated;
-REVOKE ALL ON TABLE public."Product" FROM anon, authenticated;
-REVOKE ALL ON TABLE public."Inquiry" FROM anon, authenticated;
-
-GRANT SELECT ON TABLE public."Category" TO anon, authenticated;
-GRANT SELECT ON TABLE public."Product" TO anon, authenticated;
-GRANT INSERT ON TABLE public."Inquiry" TO anon, authenticated;
-
--- ============================================================================
--- 7. ROW LEVEL SECURITY (RLS)
--- ============================================================================
+-- Both frontends use Express. Only the server can access application tables.
+REVOKE ALL ON TABLE public.profiles, public."Category", public."Product", public.enquiries,
+  public.admin_otps, public.admin_password_resets FROM PUBLIC, anon, authenticated;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."Category" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."Product" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."Inquiry" ENABLE ROW LEVEL SECURITY;
-
--- Profiles: no public access (backend service_role manages admin auth)
-DROP POLICY IF EXISTS "No public access to Admin" ON public.profiles;
-
--- Category: public SELECT only for active categories
-DROP POLICY IF EXISTS "Public SELECT active categories" ON public."Category";
-CREATE POLICY "Public SELECT active categories"
-  ON public."Category"
-  FOR SELECT
-  TO anon, authenticated
-  USING ("isActive" = TRUE);
-
--- Product: public SELECT only for active products
-DROP POLICY IF EXISTS "Public SELECT active products" ON public."Product";
-CREATE POLICY "Public SELECT active products"
-  ON public."Product"
-  FOR SELECT
-  TO anon, authenticated
-  USING (status = 'active');
-
--- Inquiry: public INSERT only; no public SELECT/UPDATE/DELETE
-DROP POLICY IF EXISTS "Public INSERT inquiries" ON public."Inquiry";
-CREATE POLICY "Public INSERT inquiries"
-  ON public."Inquiry"
-  FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (TRUE);
+ALTER TABLE public.enquiries ENABLE ROW LEVEL SECURITY;

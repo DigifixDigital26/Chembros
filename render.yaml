@@ -1,10 +1,10 @@
 services:
-  # 1. Backend Express API Server (api.yourdomain.com)
+  # 1. Backend Express API Server
   - type: web
     name: chembros-pharma-api
     runtime: node
     rootDir: server
-    buildCommand: npm install
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -21,13 +21,13 @@ services:
       - key: SUPABASE_SECRET_KEY
         sync: false
       - key: CLIENT_URL
-        sync: false # e.g. https://www.yourdomain.com
+        value: https://www.chembrospharma.com
       - key: ADMIN_URL
-        sync: false # e.g. https://admin.yourdomain.com
+        sync: false # Exact HTTPS origin of the admin site
       - key: PUBLIC_SITE_URL
-        sync: false # e.g. https://www.yourdomain.com
-      - key: COOKIE_DOMAIN
-        sync: false # Optional: set to .yourdomain.com when using custom subdomains
+        value: https://www.chembrospharma.com
+      - key: COOKIE_SECURE
+        value: "true"
       - key: ADMIN_EMAIL
         sync: false
       - key: RESEND_API_KEY
@@ -35,40 +35,64 @@ services:
       - key: EMAIL_FROM
         sync: false
 
-  # 2. Public Client Website (www.yourdomain.com)
+  # 2. Public Client Website
   - type: web
     name: chembros-pharma-client
     runtime: static
     rootDir: client
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     staticPublishPath: dist
     headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://backend-s946.onrender.com; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'"
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      - path: /design/*
+        name: Cache-Control
+        value: public, max-age=604800
       - path: /images/*
         name: Cache-Control
         value: public, max-age=604800
     routes:
       - type: rewrite
+        source: /sitemap.xml
+        destination: https://backend-s946.onrender.com/sitemap.xml
+      - type: rewrite
         source: /*
-        destination: /index.html
+        destination: /spa.html
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false # e.g. https://api.yourdomain.com/api
+        value: https://backend-s946.onrender.com/api
       - key: VITE_PUBLIC_SITE_URL
-        sync: false # e.g. https://www.yourdomain.com
+        value: https://www.chembrospharma.com
       - key: VITE_WHATSAPP_NUMBER
         sync: false
 
-  # 3. Standalone Admin Portal (admin.yourdomain.com)
+  # 3. Standalone Admin Portal
   - type: web
     name: chembros-pharma-admin
     runtime: static
     rootDir: admin
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     staticPublishPath: dist
     headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://backend-s946.onrender.com; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'"
       - path: /*
         name: X-Robots-Tag
         value: noindex, nofollow
@@ -81,6 +105,6 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false # e.g. https://api.yourdomain.com/api
+        value: https://backend-s946.onrender.com/api
       - key: VITE_PUBLIC_SITE_URL
-        sync: false # e.g. https://www.yourdomain.com
+        value: https://www.chembrospharma.com

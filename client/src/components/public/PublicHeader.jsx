@@ -77,15 +77,16 @@ const PublicHeader = () => {
       setQuickResults([]);
       return;
     }
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get('/products', { params: { search: query, limit: 5 } });
+        const { data } = await api.get('/products', { signal: controller.signal, params: { search: query, limit: 5 } });
         setQuickResults(data.products || []);
       } catch {
-        setQuickResults([]);
+        if (!controller.signal.aborted) setQuickResults([]);
       }
     }, 250);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [searchTerm]);
 
   const handleSearchSubmit = (e) => {

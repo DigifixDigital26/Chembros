@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { validateEnv } from '../config/env.js';
 import connectDB from '../config/db.js';
+import authSecurityRepository from '../repositories/authSecurityRepository.js';
 import adminRepository from '../repositories/adminRepository.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -39,6 +40,8 @@ const resetAdminPassword = async () => {
     tokenVersion: admin.tokenVersion + 1
   });
 
+  await authSecurityRepository.invalidateActiveResetsForAdmin(admin.id);
+  await authSecurityRepository.invalidateActiveOtpsForAdmin(admin.id);
   console.log(`Administrator password reset and active sessions invalidated for: ${email}`);
   process.exit(0);
 };

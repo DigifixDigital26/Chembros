@@ -28,6 +28,7 @@ const strongPasswordRule = (fieldName = 'password') =>
     .isString()
     .isLength({ min: 10, max: 72 })
     .withMessage('Password must be between 10 and 72 characters long.')
+    .bail().custom((value) => Buffer.byteLength(value) <= 72).withMessage('Password must not exceed 72 bytes.')
     .matches(/[A-Z]/)
     .withMessage('Password must contain at least one uppercase letter.')
     .matches(/[a-z]/)

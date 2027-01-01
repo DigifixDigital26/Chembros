@@ -11,7 +11,7 @@ import { attachCookies, sanitizeInputs } from './middleware/securityMiddleware.j
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 import AppError from './utils/AppError.js';
 
-import {publicationRoutes} from './routes/publicationRoutes.js';
+import { publicationRoutes } from './routes/publicationRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import adminProductRoutes from './routes/adminProductRoutes.js';
@@ -20,12 +20,12 @@ import adminCategoryRoutes from './routes/adminCategoryRoutes.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import adminInquiryRoutes from './routes/adminInquiryRoutes.js';
+import { storagePaths } from './services/storageService.js';
+import { sitemapHandler } from './services/sitemapService.js';
 import productRepository from './repositories/productRepository.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.join(__dirname, 'uploads');
-const privateUploadsDir = path.join(__dirname, 'private_uploads');
 const clientDistDir = path.resolve(__dirname, '..', 'client', 'dist');
 
 export const createApp = () => {
@@ -34,6 +34,7 @@ export const createApp = () => {
 
   app.set('trust proxy', 1);
 
+  const { uploadsRoot: uploadsDir, privateUploadsRoot: privateUploadsDir } = storagePaths();
   fs.mkdirSync(uploadsDir, { recursive: true });
   fs.mkdirSync(privateUploadsDir, { recursive: true });
 
@@ -62,6 +63,23 @@ export const createApp = () => {
     })
   );
 
+  app.use('/api', (req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  // Only the admin site may make credentialed requests to privileged endpoints.
+  app.use(['/api/admin', '/api/auth'], (req, res, next) => {
+    const { origin, referer } = req.headers;
+    const source = origin || (referer && URL.canParse(referer) && new URL(referer).origin);
+    if ((source && !env.adminOrigins.includes(source)) ||
+        (env.isProd && !source && !['GET', 'HEAD', 'OPTIONS'].includes(req.method))) {
+      return next(new AppError('Forbidden origin.', 403));
+    }
+    return next();
+  });
+
   app.use(
     cors({
       origin: (origin, callback) => {
@@ -76,34 +94,34 @@ export const createApp = () => {
     })
   );
 
+  app.use('/api', (req, res, next) => req.path === '/health' ? next() : apiLimiter(req, res, next));
   app.use(express.json({ limit: '1mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 100 }));
   app.use(attachCookies);
   app.use(sanitizeInputs);
 
   // Public product/category uploads only (inquiry attachments live in privateUploadsDir).
   app.use(
     '/uploads',
-    (req, res, next) => {
-      if (req.path.startsWith('/inquiries')) {
-        return next(new AppError('Access denied.', 403));
-      }
-      res.setHeader('X-Content-Type-Options', 'nosniff');
+    async (req, res, next) => {
+      // Static serving must not bypass document approval or expose legacy attachments.
+      const image = /^\/(categories|products\/images)\/[\w.-]+\.(?:png|jpe?g|webp)$/i.test(req.path);
+      const document = /^\/products\/documents\/[\w.-]+\.pdf$/.test(req.path);
+      if (!image && !document) return next(new AppError('Access denied.', 403));
       res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-      if (req.path.toLowerCase().endsWith('.pdf')) {
-        const filename = path.basename(req.path).replace(/[^a-zA-Z0-9._-]/g, '_');
-        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      if (document) {
+        res.setHeader('Cache-Control', 'private, no-store');
+        try {
+          if (!await productRepository.isPublicDocument('/uploads' + req.path)) {
+            return next(new AppError('Document unavailable.', 404));
+          }
+        } catch (err) { return next(err); }
+        res.attachment(path.basename(req.path));
       }
       return next();
     },
-    express.static(uploadsDir, { dotfiles: 'deny', index: false, maxAge: '7d' })
+    express.static(uploadsDir, { dotfiles: 'deny', index: false, maxAge: '7d', redirect: false })
   );
-
-  app.use('/api', (req, res, next) => {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Cache-Control', 'no-store');
-    next();
-  });
 
   app.get('/api/health', (req, res) => {
     res.json({
@@ -114,66 +132,7 @@ export const createApp = () => {
     });
   });
 
-  app.get('/sitemap.xml', async (req, res) => {
-    const siteBase = String(process.env.PUBLIC_SITE_URL || env.clientUrl || env.allowedOrigins[0] || 'https://chembrospharma.com')
-      .trim()
-      .replace(/\/+$/, '');
-    const staticPaths = [
-      { path: '/', priority: '1.0' },
-      { path: '/products', priority: '0.9' },
-      { path: '/about', priority: '0.8' },
-      { path: '/services', priority: '0.8' },
-      { path: '/divisions/api-intermediates', priority: '0.8' },
-      { path: '/divisions/custom-synthesis', priority: '0.8' },
-      { path: '/divisions/impurity-synthesis', priority: '0.8' },
-      { path: '/divisions/fluorescent-dyes', priority: '0.8' },
-      { path: '/divisions/specialty-fine-chemicals', priority: '0.8' },
-      { path: '/quality', priority: '0.8' },
-      { path: '/research-development', priority: '0.7' },
-      { path: '/request-quote', priority: '0.9' },
-      { path: '/contact', priority: '0.7' },
-      { path: '/privacy-policy', priority: '0.6' },
-      { path: '/academic-program', priority: '0.7' },
-      { path: '/news', priority: '0.7' },
-      { path: '/events', priority: '0.7' },
-      { path: '/formulation-product-development', priority: '0.8' },
-      { path: '/terms', priority: '0.5' }
-    ];
-
-    let publishedProducts = [];
-    try {
-      publishedProducts = await productRepository.findPublishedForSitemap();
-    } catch {
-      publishedProducts = [];
-    }
-
-    const xmlEscape = (str) =>
-      String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-
-    const urls = staticPaths.map(
-      (item) => `  <url><loc>${xmlEscape(`${siteBase}${item.path}`)}</loc><priority>${item.priority}</priority></url>`
-    );
-
-    for (const prod of publishedProducts) {
-      if (!prod.slug) continue;
-      const lastmod = prod.updatedAt ? `<lastmod>${new Date(prod.updatedAt).toISOString().split('T')[0]}</lastmod>` : '';
-      urls.push(
-        `  <url><loc>${xmlEscape(`${siteBase}/products/${encodeURIComponent(prod.slug)}`)}</loc>${lastmod}<priority>0.8</priority></url>`
-      );
-    }
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    return res.send(xml);
-  });
-
-  app.use('/api', apiLimiter);
+  app.get('/sitemap.xml', apiLimiter, sitemapHandler(env.publicSiteUrl));
 
   app.use('/api/publications', publicationRoutes());
   app.use('/api/admin/publications', publicationRoutes(true));
@@ -187,11 +146,11 @@ export const createApp = () => {
   app.use('/api/admin/inquiries', adminInquiryRoutes);
 
   // Optional legacy SPA serving when explicitly requested via SERVE_CLIENT_DIST=true
-  const indexHtmlPath = path.join(clientDistDir, 'index.html');
+  const indexHtmlPath = path.join(clientDistDir, 'spa.html');
   if (process.env.SERVE_CLIENT_DIST === 'true' && fs.existsSync(indexHtmlPath)) {
     app.use(
       express.static(clientDistDir, {
-        index: false,
+        index: 'index.html',
         setHeaders: (res, filePath) => {
           if (filePath.includes(`${path.sep}assets${path.sep}`)) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -202,7 +161,7 @@ export const createApp = () => {
       })
     );
     app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+      if (/^\/(api|uploads)(\/|$)/i.test(req.path)) {
         return next();
       }
       if (req.path.startsWith('/admin')) {

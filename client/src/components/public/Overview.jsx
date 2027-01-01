@@ -63,6 +63,10 @@ export default function Overview({
   crumb = title
 }) {
   const { buildPath, currentLang } = useLocalizedPath();
+  const [width, height] = {
+    synthesis: [200, 266], reactor: [198, 262], vials: [200, 265],
+    cyan: [294, 148], powder: [294, 148], lab: [353, 264]
+  }[photo] || [];
   return (
     <div className="design">
       <Crumb label={crumb} parent={service && ['Services', '/services']} />
@@ -86,7 +90,7 @@ export default function Overview({
         <img
           className={'largephoto ' + (['synthesis', 'reactor', 'vials'].includes(photo) ? 'portrait' : '')}
           src={'/design/' + photo + '.jpg'}
-          alt={crumb}
+          width={width} height={height} alt={crumb}
         />
       </section>
       <div className="light">

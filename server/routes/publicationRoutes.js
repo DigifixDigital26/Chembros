@@ -4,11 +4,12 @@ import { protectAdmin } from '../middleware/authMiddleware.js';
 import { validateUuid } from '../middleware/securityMiddleware.js';
 import AppError from '../utils/AppError.js';
 import repository from '../repositories/publicationRepository.js';
-import { decodeCover, validatePublication, orderEvents } from '../services/publicationService.js';
+import { sanitizeBody, decodeCover, validatePublication, orderEvents } from '../services/publicationService.js';
 import { uploadBuffer, deleteStoredAsset, resolvePrivateAttachmentPath } from '../services/storageService.js';
 
 const handler = (fn) => (req, res, next) => fn(req, res).catch(next);
-const serialize = ({ coverKey: _privateKey, ...item }) => item;
+const serialize = ({ coverKey: _privateKey, ...item }) =>
+  item.body ? { ...item, body: sanitizeBody(item.body) } : item;
 
 export function publicationRoutes(admin = false) {
   const router = Router();
@@ -34,6 +35,7 @@ export function publicationRoutes(admin = false) {
     record + '/cover',
     handler(async (req, res) => {
       const item = await load(req);
+      if (!item.coverKey?.startsWith('publications/')) throw new AppError('Image not found.', 404);
       const path = resolvePrivateAttachmentPath(item.coverKey);
       if (!path) throw new AppError('Image not found.', 404);
       res.sendFile(path, { cacheControl: false });

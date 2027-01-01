@@ -33,7 +33,8 @@ const getInitialLanguage = () => {
   if (SUPPORTED_LANGUAGES.includes(pathSeg)) {
     return pathSeg;
   }
-  const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+  let saved;
+  try { saved = window.localStorage.getItem(LANG_STORAGE_KEY); } catch { return 'en'; }
   if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
     return saved;
   }
@@ -57,7 +58,7 @@ i18n
 
 i18n.on('languageChanged', (lng) => {
   if (typeof window !== 'undefined' && SUPPORTED_LANGUAGES.includes(lng)) {
-    window.localStorage.setItem(LANG_STORAGE_KEY, lng);
+    try { window.localStorage.setItem(LANG_STORAGE_KEY, lng); } catch { /* Storage disabled */ }
     document.documentElement.lang = lng === 'zh' ? 'zh-CN' : lng;
   }
 });

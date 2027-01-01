@@ -40,7 +40,7 @@ const QualityPage = () => {
           <p>{description}</p>
         </div>
         <img
-          className="cb-photo"
+          className="cb-photo" width="405" height="270"
           src="/design/formulation.webp"
           alt="Quality analytical testing laboratory"
         />

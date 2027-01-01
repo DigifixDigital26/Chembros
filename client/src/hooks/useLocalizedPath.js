@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, LANG_STORAGE_KEY } from '../utils/i18n.js';
+import { SUPPORTED_LANGUAGES } from '../utils/i18n.js';
 
 export const stripLangPrefix = (pathname = '/') => {
   const parts = pathname.split('/').filter(Boolean);
@@ -39,7 +39,6 @@ export const useLocalizedPath = () => {
   const switchLanguage = useCallback(
     (newLang) => {
       if (!SUPPORTED_LANGUAGES.includes(newLang)) return;
-      localStorage.setItem(LANG_STORAGE_KEY, newLang);
       i18n.changeLanguage(newLang);
 
       if (urlLang) {

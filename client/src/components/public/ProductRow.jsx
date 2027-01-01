@@ -33,7 +33,7 @@ const ProductRow = ({ product }) => {
         >
           {primaryImage ? (
             <img
-              src={primaryImage}
+              src={primaryImage} width="112" height="96"
               alt={name}
               loading="lazy"
               decoding="async"

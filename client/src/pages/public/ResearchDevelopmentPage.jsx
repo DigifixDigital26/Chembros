@@ -27,7 +27,7 @@ function ResearchCompounds(){
      const name=getLocalizedValue(product.translations,currentLang,'name',product.sku);
      const src=resolveAssetUrl(product.images?.[0]?.url || '');
      return <article key={product.slug} className="cb-card cb-compound">
-      {src && <img src={src} alt={name+' structure'}/>}
+      {src && <img src={src} width="320" height="200" loading="lazy" decoding="async" alt={name+' structure'}/>}
       <h3>{name}</h3>
       <Specs product={product}/>
       <Link to={buildPath('/products/'+product.slug)} aria-label={'View Details for '+name}>View Details</Link>

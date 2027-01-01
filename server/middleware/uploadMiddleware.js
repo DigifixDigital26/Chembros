@@ -114,7 +114,7 @@ const matchesMagicBytes = (file) => {
     );
   }
   if (ext === '.pdf') {
-    return buf.subarray(0, 16).includes(Buffer.from('%PDF-'));
+    return buf.subarray(0, 5).equals(Buffer.from('%PDF-'));
   }
   if (ext === '.doc') {
     return buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
@@ -132,8 +132,8 @@ const matchesMagicBytes = (file) => {
   }
   if (ext === '.cdxml') {
     if (buf.includes(0x00)) return false;
-    const text = buf.toString('utf8', 0, Math.min(buf.length, 4096));
-    return /<CDXML[\s>]/i.test(text) && !/<script\b/i.test(text);
+    const text = buf.toString('utf8', 0, buf.length);
+    return /<CDXML[\s>]/i.test(text) && !/<(?:script\b|!ENTITY\b)/i.test(text);
   }
   if (ext === '.mol') {
     if (buf.includes(0x00)) return false;
@@ -178,13 +178,13 @@ export const uploadPublicationCover = multer({
 export const uploadSingleImage = multer({
   storage,
   fileFilter: imageOnlyFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }
+  limits: { files: 1, fields: 32, fieldSize: 24000, fileSize: 5 * 1024 * 1024 }
 }).single('image');
 
 export const uploadProductAssets = multer({
   storage,
   fileFilter: productAssetsFilter,
-  limits: { fileSize: 15 * 1024 * 1024 }
+  limits: { files: 11, fields: 80, fieldSize: 200000, fileSize: 15 * 1024 * 1024 }
 }).fields([
   { name: 'images', maxCount: 6 },
   { name: 'technicalDataSheet', maxCount: 1 },
@@ -197,5 +197,5 @@ export const uploadProductAssets = multer({
 export const uploadInquiryAttachment = multer({
   storage,
   fileFilter: attachmentFilter,
-  limits: { fileSize: 10 * 1024 * 1024 }
+  limits: { files: 1, fields: 32, fieldSize: 24000, fileSize: 10 * 1024 * 1024 }
 }).single('attachment');

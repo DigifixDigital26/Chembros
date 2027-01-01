@@ -1,18 +1,17 @@
 import React, { useEffect } from 'react';
-import { Outlet, useLocation, useParams } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PublicHeader from '../components/public/PublicHeader.jsx';
 import PublicFooter from '../components/public/PublicFooter.jsx';
-import { SUPPORTED_LANGUAGES, LANG_STORAGE_KEY } from '../utils/i18n.js';
+import { getUrlLangPrefix } from '../hooks/useLocalizedPath.js';
 import WhatsAppButton from '../components/common/WhatsappButton.jsx';
 const PublicLayout = () => {
-  const { lang } = useParams();
   const location = useLocation();
+  const lang = getUrlLangPrefix(location.pathname);
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    if (lang && SUPPORTED_LANGUAGES.includes(lang) && i18n.language !== lang) {
-      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    if (lang && i18n.language !== lang) {
       i18n.changeLanguage(lang);
     }
   }, [lang, i18n]);

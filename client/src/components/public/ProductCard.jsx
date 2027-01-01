@@ -34,7 +34,7 @@ const ProductCard = ({ product }) => {
         </div>
         {primaryImage ? (
           <img
-            src={primaryImage}
+            src={primaryImage} width="320" height="200"
             alt={name}
             loading="lazy"
             decoding="async"

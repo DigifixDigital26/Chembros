@@ -1,12 +1,16 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import sharp from 'sharp';
+import AppError from '../utils/AppError.js';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsRoot = path.resolve(__dirname, '..', 'uploads');
-const privateUploadsRoot = path.resolve(__dirname, '..', 'private_uploads');
+export function storagePaths() {
+  const base = process.env.STORAGE_ROOT || path.resolve(__dirname, '..');
+  return { uploadsRoot: path.resolve(base, 'uploads'), privateUploadsRoot: path.resolve(base, 'private_uploads') };
+}
 
 export const sanitizeDisplayFilename = (originalName = 'file') => {
   const base = path
@@ -40,7 +44,7 @@ const sanitizeFolder = (folder = 'general') => {
   return cleaned || 'general';
 };
 
-export const uploadBuffer = async (file, folder = 'general', _resourceType = 'auto', options = {}) => {
+export const uploadBuffer = async (file, folder = 'general', resourceType = 'auto', options = {}) => {
   if (!file || !file.buffer) {
     throw new Error('No file buffer provided for upload');
   }
@@ -49,15 +53,32 @@ export const uploadBuffer = async (file, folder = 'general', _resourceType = 'au
   const displayFilename = sanitizeDisplayFilename(file.originalname);
   const privateStorage = Boolean(options.privateStorage);
 
+  // Fully decode and re-encode public images. A valid file signature alone is insufficient.
+  if (!privateStorage && resourceType === 'image') {
+    try {
+      const image = sharp(file.buffer, { limitInputPixels: 24000000, failOn: 'warning' });
+      const { format } = await image.metadata();
+      if (!['jpeg', 'png', 'webp'].includes(format) || file.mimetype.replace('image/jpg', 'image/jpeg') !== 'image/' + format) {
+        throw new Error('Image format mismatch');
+      }
+      const buffer = await image.rotate().webp({ lossless: true }).toBuffer();
+      file = { ...file, buffer, mimetype: 'image/webp', size: buffer.length,
+        originalname: path.parse(displayFilename).name + '.webp' };
+    } catch {
+      throw new AppError('Use a valid JPEG, PNG or WebP image up to 24 megapixels.', 400);
+    }
+  }
+
+  const { uploadsRoot, privateUploadsRoot } = storagePaths();
   const rootDir = privateStorage ? privateUploadsRoot : uploadsRoot;
   const targetDir = path.resolve(rootDir, safeFolder);
   if (!targetDir.startsWith(rootDir)) {
     throw new Error('Invalid upload target directory');
   }
 
-  fs.mkdirSync(targetDir, { recursive: true });
+  await fs.promises.mkdir(targetDir, { recursive: true });
   const safeName = sanitizeDiskFilename(file.originalname);
-  fs.writeFileSync(path.join(targetDir, safeName), file.buffer);
+  await fs.promises.writeFile(path.join(targetDir, safeName), file.buffer);
 
   const relativeKey = `${safeFolder}/${safeName}`;
   return {
@@ -70,6 +91,7 @@ export const uploadBuffer = async (file, folder = 'general', _resourceType = 'au
 };
 
 export const resolvePrivateAttachmentPath = (storageKey = '') => {
+  const { privateUploadsRoot } = storagePaths();
   if (!storageKey) return null;
   const candidate = path.resolve(privateUploadsRoot, storageKey);
   if (!candidate.startsWith(privateUploadsRoot + path.sep)) {
@@ -79,13 +101,14 @@ export const resolvePrivateAttachmentPath = (storageKey = '') => {
 };
 
 export const deleteStoredAsset = async ({ url, storageKey } = {}) => {
+  const { uploadsRoot, privateUploadsRoot } = storagePaths();
   if (storageKey) {
     const candidate = path.resolve(privateUploadsRoot, storageKey);
     if (candidate.startsWith(privateUploadsRoot + path.sep) && fs.existsSync(candidate)) {
       try {
-        fs.unlinkSync(candidate);
+        await fs.promises.unlink(candidate);
       } catch (err) {
-        console.warn('Private asset deletion warning:', err.message);
+        console.warn('Private asset deletion warning:', err.code);
       }
     }
     return;
@@ -96,9 +119,9 @@ export const deleteStoredAsset = async ({ url, storageKey } = {}) => {
     const candidate = path.resolve(uploadsRoot, relative);
     if (candidate.startsWith(uploadsRoot + path.sep) && fs.existsSync(candidate)) {
       try {
-        fs.unlinkSync(candidate);
+        await fs.promises.unlink(candidate);
       } catch (err) {
-        console.warn('Local asset deletion warning:', err.message);
+        console.warn('Local asset deletion warning:', err.code);
       }
     }
   }

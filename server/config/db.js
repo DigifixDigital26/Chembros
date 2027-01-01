@@ -3,6 +3,14 @@ import { getEnvConfig } from './env.js';
 
 let supabase = null;
 
+// Signing in changes the SDK client's Authorization header. Never sign in on the service client.
+export function createAuthClient() {
+  const { supabaseUrl, supabaseSecretKey } = getEnvConfig();
+  return createClient(supabaseUrl, supabaseSecretKey, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
+  });
+}
+
 export const getSupabase = () => {
   if (!supabase) {
     throw new Error('Supabase has not been initialized');
@@ -19,12 +27,7 @@ const connectDB = async () => {
 
   try {
     if (!supabase) {
-      supabase = createClient(supabaseUrl, supabaseSecretKey, {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      });
+      supabase = createAuthClient();
     }
 
     const { error } = await supabase
@@ -33,13 +36,13 @@ const connectDB = async () => {
       .limit(1);
 
     if (error) {
-      throw new Error(`Supabase connection failed: ${error.message}`);
+      throw new Error('Supabase connection failed. Check the project, key and Category permissions.');
     }
 
     console.log('Supabase PostgreSQL connected successfully');
     return supabase;
   } catch (err) {
-    console.error('Database connection error:', err?.message || err);
+    supabase = null;
     throw err;
   }
 };

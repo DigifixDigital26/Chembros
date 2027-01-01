@@ -9,9 +9,11 @@ const PLACEHOLDER_SECRETS = new Set([
 
 const normalizeOrigin = (rawUrl, label = 'URL') => {
   const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!URL.canParse(trimmed)) throw new Error('Invalid origin for ' + label);
   const parsed = new URL(trimmed);
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error(`Invalid ${label} protocol: ${trimmed}`);
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password ||
+      parsed.pathname !== '/' || parsed.search || parsed.hash || parsed.hostname.includes('*')) {
+    throw new Error('Expected an HTTP(S) origin for ' + label);
   }
   return parsed.origin;
 };
@@ -31,6 +33,9 @@ export const validateEnv = ({ forceReload = false } = {}) => {
   }
 
   const isRender = process.env.RENDER === 'true';
+  if (isRender && process.env.NODE_ENV && process.env.NODE_ENV !== 'production') {
+    throw new Error('Environment error: Render requires NODE_ENV=production.');
+  }
   const nodeEnv = ['development', 'production', 'test'].includes(process.env.NODE_ENV)
     ? process.env.NODE_ENV
     : (isRender ? 'production' : 'development');
@@ -52,10 +57,14 @@ export const validateEnv = ({ forceReload = false } = {}) => {
 
   const jwtExpiresIn = String(process.env.JWT_EXPIRES_IN || '1d').trim();
 
+  if (!/^[1-9]\d*\s*(s|m|h|d|w|seconds?|minutes?|hours?|days?|weeks?)$/i.test(jwtExpiresIn)) {
+    throw new Error('Environment error: JWT_EXPIRES_IN must be a positive duration with units, such as 1d.');
+  }
+
   const rawClientUrls = String(
     process.env.CLIENT_URL ||
       process.env.FRONTEND_URL ||
-      (isProd ? 'https://chembros-2.onrender.com' : 'http://localhost:5173')
+      (isProd ? '' : 'http://localhost:5173')
   ).trim();
   const parsedClientOrigins = parseOriginList(rawClientUrls, 'CLIENT_URL');
 
@@ -82,8 +91,26 @@ export const validateEnv = ({ forceReload = false } = {}) => {
 
   const allowedOrigins = Array.from(new Set(parsedOrigins));
 
-  if (isProd && allowedOrigins.length === 0) {
+  if (isProd && !parsedClientOrigins.length) {
     throw new Error('Environment error: CLIENT_URL is required in production.');
+  }
+
+  const defaultSite = 'https://www.chembrospharma.com';
+  const configuredSite = normalizeOrigin(process.env.PUBLIC_SITE_URL || defaultSite, 'PUBLIC_SITE_URL');
+  // Local sitemap previews must never advertise the Vite development origin.
+  const publicSiteUrl = !isProd && /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(new URL(configuredSite).hostname)
+    ? defaultSite : configuredSite;
+  if (isProd) {
+    if (!parsedAdminOrigins.length) throw new Error('Environment error: ADMIN_URL is required in production.');
+    for (const origin of [...allowedOrigins, publicSiteUrl]) {
+      const url = new URL(origin);
+      if (url.protocol !== 'https:' || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(url.hostname)) {
+        throw new Error('Environment error: use public HTTPS origins in production.');
+      }
+    }
+    if (!parsedClientOrigins.includes(publicSiteUrl)) {
+      throw new Error('Environment error: CLIENT_URL must include PUBLIC_SITE_URL.');
+    }
   }
 
   const lowStockThreshold = Number(process.env.LOW_STOCK_THRESHOLD ?? 5);
@@ -101,7 +128,7 @@ export const validateEnv = ({ forceReload = false } = {}) => {
   } catch {
     throw new Error('Environment error: SUPABASE_URL must be a valid URL.');
   }
-  if (!['http:', 'https:'].includes(parsedSupabaseUrl.protocol)) {
+  if (!['http:', 'https:'].includes(parsedSupabaseUrl.protocol) || (isProd && parsedSupabaseUrl.protocol !== 'https:')) {
     throw new Error('Environment error: SUPABASE_URL must use http or https.');
   }
 
@@ -117,7 +144,16 @@ export const validateEnv = ({ forceReload = false } = {}) => {
   const adminUrl = parsedAdminOrigins[0] || '';
   const cookieDomain = String(process.env.COOKIE_DOMAIN || '').trim();
 
+  if (isProd && (!adminEmail || !resendApiKey || !emailFrom)) {
+    throw new Error('Environment error: ADMIN_EMAIL, RESEND_API_KEY and EMAIL_FROM are required for OTP delivery.');
+  }
+  if (isProd && cookieDomain && (!/^[a-z0-9.-]+$/i.test(cookieDomain) || /^\.?onrender\.com$/i.test(cookieDomain))) {
+    throw new Error('Environment error: invalid COOKIE_DOMAIN. Leave blank for host-only cookies.');
+  }
+
   cachedConfig = {
+    publicSiteUrl,
+    adminOrigins: parsedAdminOrigins.length ? parsedAdminOrigins : allowedOrigins,
     nodeEnv,
     isProd,
     isTest,
